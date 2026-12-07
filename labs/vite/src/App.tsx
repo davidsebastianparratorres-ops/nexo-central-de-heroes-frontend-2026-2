@@ -1,4 +1,8 @@
-import { validarCatalogo, type EstadoCarga,} from "../../../packages/dominio/estado";
+import {
+  validarCatalogo,
+  type EstadoCarga,
+} from "../../../packages/dominio/estado";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
@@ -51,8 +55,16 @@ export function App() {
     estadoCarga.estado === "listo"
       ? filtrarHeroes(estadoCarga.datos, busqueda)
       : [];
+
+  const resumen = resumirEquipo(estadoCarga.estado === "listo" ? visibles : []);
   return (
     <main>
+      <p>
+        {resumen.coste} créditos · {resumen.potencia} de potencia
+        {resumen.roles.length > 0
+          ? ` · Roles: ${resumen.roles.join(", ")}`
+          : ""}
+      </p>
       <header>
         <p>RETO 04 / MI LABORATORIO</p>
         <h1>NEXO</h1>
@@ -84,7 +96,6 @@ export function App() {
         </div>
       ) : (
         <>
-          
           <label htmlFor="buscar-heroe">Buscar agente</label>
           <input
             id="buscar-heroe"
