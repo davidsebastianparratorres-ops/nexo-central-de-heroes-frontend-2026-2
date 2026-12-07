@@ -1,38 +1,51 @@
+import {
+  validarCatalogo,
+  type EstadoCarga,
+} from "../../../packages/dominio/estado";
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function App() {
-  const [heroes, setHeroes] = useState<Heroe[]>([]);
-  const [error, setError] = useState("");
-  const [cargando, setCargando] = useState(true);
+  const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
+    estado: "cargando",
+  });
   const [intento, setIntento] = useState(0);
-  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
+    null,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    setCargando(true);
-    setError("");
+    setEstadoCarga({ estado: "cargando" });
 
     fetch(
-      (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") +
-        "/catalogo",
-      { signal: controller.signal }
+      (import.meta.env.VITE_API_URL ||
+        "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
+      { signal: controller.signal },
     )
       .then((r) => {
         if (!r.ok) throw new Error("No pudimos cargar los héroes");
         return r.json();
       })
-      .then((datos) => {
-        if (!Array.isArray(datos.heroes)) throw new Error("Catálogo inválido");
-        setHeroes(datos.heroes);
+      .then((datos:unknown) => {
+        
+        const validacion = validarCatalogo(datos);
+        if (!validacion.ok) {
+          setEstadoCarga({ estado: "error", mensaje: validacion.error });
+          return;
+        }
+        setEstadoCarga({ estado: "listo", datos: validacion.heroes });
       })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(String(e));
+      .catch((e:unknown) => {
+        if (!controller.signal.aborted) {
+          setEstadoCarga({
+            estado:"error",
+            mensaje: e instanceof Error ? e.message : String(e), 
+          });
+        }
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setCargando(false);
-      });
+      
 
     return () => controller.abort();
   }, [intento]);
@@ -48,7 +61,9 @@ export function App() {
       <section aria-live="polite">
         <p>
           Héroe seleccionado:{" "}
-          <strong>{heroeSeleccionado ? heroeSeleccionado.nombre : "Ninguno"}</strong>
+          <strong>
+            {heroeSeleccionado ? heroeSeleccionado.nombre : "Ninguno"}
+          </strong>
         </p>
         <button type="button">
           {heroeSeleccionado
@@ -57,20 +72,20 @@ export function App() {
         </button>
       </section>
 
-      {cargando ? (
+      {estadoCarga.estado === "cargando" ? (
         <p role="status">Buscando héroes…</p>
-      ) : error ? (
+      ) : estadoCarga.estado === "error" ? (
         <div role="alert">
-          <p>{error}</p>
+          <p>{estadoCarga.mensaje}</p>
           <button type="button" onClick={() => setIntento((n) => n + 1)}>
             Reintentar
           </button>
         </div>
       ) : (
         <>
-          <h2>{heroes.length} héroes disponibles</h2>
+          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
           <div className="catalogo">
-            {heroes.map((heroe) => (
+            {estadoCarga.datos.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
@@ -83,5 +98,3 @@ export function App() {
     </main>
   );
 }
-
-
