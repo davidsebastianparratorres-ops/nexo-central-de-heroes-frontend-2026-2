@@ -1,7 +1,5 @@
-import {
-  validarCatalogo,
-  type EstadoCarga,
-} from "../../../packages/dominio/estado";
+import { validarCatalogo, type EstadoCarga,} from "../../../packages/dominio/estado";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -14,6 +12,7 @@ export function App() {
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
     null,
   );
+  const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,8 +27,7 @@ export function App() {
         if (!r.ok) throw new Error("No pudimos cargar los héroes");
         return r.json();
       })
-      .then((datos:unknown) => {
-        
+      .then((datos: unknown) => {
         const validacion = validarCatalogo(datos);
         if (!validacion.ok) {
           setEstadoCarga({ estado: "error", mensaje: validacion.error });
@@ -37,19 +35,22 @@ export function App() {
         }
         setEstadoCarga({ estado: "listo", datos: validacion.heroes });
       })
-      .catch((e:unknown) => {
+      .catch((e: unknown) => {
         if (!controller.signal.aborted) {
           setEstadoCarga({
-            estado:"error",
-            mensaje: e instanceof Error ? e.message : String(e), 
+            estado: "error",
+            mensaje: e instanceof Error ? e.message : String(e),
           });
         }
-      })
-      
+      });
 
     return () => controller.abort();
   }, [intento]);
 
+  const visibles =
+    estadoCarga.estado === "listo"
+      ? filtrarHeroes(estadoCarga.datos, busqueda)
+      : [];
   return (
     <main>
       <header>
@@ -83,9 +84,18 @@ export function App() {
         </div>
       ) : (
         <>
-          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
+          
+          <label htmlFor="buscar-heroe">Buscar agente</label>
+          <input
+            id="buscar-heroe"
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Ej. BRUMA"
+          />
+          <h2>{visibles.length} héroes disponibles</h2>
           <div className="catalogo">
-            {estadoCarga.datos.map((heroe) => (
+            {visibles.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
