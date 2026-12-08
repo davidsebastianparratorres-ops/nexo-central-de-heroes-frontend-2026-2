@@ -14,6 +14,6 @@ export const filtrarHeroes = (heroes: Heroe[], texto: string): Heroe[] => {
   }
 
   return heroes.filter((heroe) =>
-    normalizarTexto(heroe.nombre).includes(termino)
+    normalizarTexto(heroe.nombre).includes(termino),
   );
 };

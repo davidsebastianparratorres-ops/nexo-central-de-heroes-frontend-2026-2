@@ -34,8 +34,7 @@ export const catalogoRespuestaSchema = z.object({
 });
 
 export type ResultadoValidacionCatalogo =
-  | { ok: true; heroes: Heroe[] }
-  | { ok: false; error: string };
+  { ok: true; heroes: Heroe[] } | { ok: false; error: string };
 
 export function validarCatalogo(datos: unknown): ResultadoValidacionCatalogo {
   const resultado = catalogoRespuestaSchema.safeParse(datos);
