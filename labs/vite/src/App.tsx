@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useReducer, useState } from "react";
+import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { useCatalogo } from "./useCatalogo";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { reclutar } from "../../../packages/dominio/reclutar";
@@ -14,19 +15,21 @@ export function App() {
 
   const [mostrarCatalogo, setMostrarCatalogo] = useState(true);
   const { heroes, cargando, error, reintentar } = useCatalogo(
-    `${baseUrl}/catalogo`
+    `${baseUrl}/catalogo`,
   );
 
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
-    null
+    null,
   );
   const [busqueda, setBusqueda] = useState("");
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [detalleMision, setDetalleMision] = useState<string | null>(null);
+
+  const [ids, dispatch] = useReducer(equipoReducer, []);
+  const equipo = heroes.filter((heroe) => ids.includes(heroe.id));
 
   const onReclutar = (heroe: Heroe) => {
     setHeroeSeleccionado(heroe);
-    setEquipo((actual) => reclutar(actual, heroe));
+    dispatch({ tipo: "añadir", id: heroe.id });
   };
 
   const visibles = !cargando && !error ? filtrarHeroes(heroes, busqueda) : [];
@@ -45,7 +48,7 @@ export function App() {
         presupuesto: etiqueta.presupuesto,
       });
       setDetalleMision(
-        `Detalle cargado: ${info.nombre} · Presupuesto: ${info.presupuesto}`
+        `Detalle cargado: ${info.nombre} · Presupuesto: ${info.presupuesto}`,
       );
     } catch {
       setDetalleMision("No fue posible cargar el detalle de la misión.");
@@ -78,6 +81,32 @@ export function App() {
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
 
+      <section aria-label="Equipo actual">
+        <p>Equipo: {equipo.length} / 4</p>
+        {equipo.length > 0 && (
+          <>
+            <ul>
+              {equipo.map((integrante) => (
+                <li key={integrante.id}>
+                  {integrante.nombre}{" "}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch({ tipo: "retirar", id: integrante.id })
+                    }
+                  >
+                    Retirar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => dispatch({ tipo: "vaciar" })}>
+              Vaciar equipo
+            </button>
+          </>
+        )}
+      </section>
+
       <section aria-live="polite">
         <p>
           Héroe seleccionado:{" "}
@@ -89,7 +118,7 @@ export function App() {
           type="button"
           onClick={() => {
             if (heroeSeleccionado) {
-              setEquipo((actual) => reclutar(actual, heroeSeleccionado));
+              dispatch({ tipo: "añadir", id: heroeSeleccionado.id })
             }
           }}
         >
