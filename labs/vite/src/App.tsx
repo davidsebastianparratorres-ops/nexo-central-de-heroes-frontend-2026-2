@@ -1,6 +1,6 @@
 import { EstadoCatalogo } from "./EstadoCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
-import { useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { useCatalogo } from "./useCatalogo";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
@@ -8,6 +8,11 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import {
+  calcularPotenciaEquipo,
+  calcularPotenciaJs,
+  type ResultadoPotencia,
+} from "./potenciaWasm";
 
 export function App() {
   const baseUrl =
@@ -33,7 +38,32 @@ export function App() {
   const [detalleMision, setDetalleMision] = useState<string | null>(null);
 
   const [ids, dispatch] = useReducer(equipoReducer, []);
-  const equipo = heroes.filter((heroe) => ids.includes(heroe.id));
+  const equipo = useMemo(
+    () => heroes.filter((heroe) => ids.includes(heroe.id)),
+    [heroes, ids],
+  );
+
+  const [resultadoWasm, setResultadoWasm] = useState<ResultadoPotencia | null>(
+    null,
+  );
+  const [simularFalloWasm, setSimularFalloWasm] = useState(false);
+
+  useEffect(() => {
+    let cancelado = false;
+    const rutaWasm = simularFalloWasm
+      ? "/potencia-inexistente.wasm"
+      : "/potencia.wasm";
+
+    calcularPotenciaEquipo(equipo, rutaWasm).then((resultado) => {
+      if (!cancelado) {
+        setResultadoWasm(resultado);
+      }
+    });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [equipo, simularFalloWasm]);
 
   const onReclutar = (heroe: Heroe) => {
     setHeroeSeleccionado(heroe);
@@ -140,6 +170,33 @@ export function App() {
               Vaciar equipo
             </button>
           </>
+        )}
+
+        {resultadoWasm && (
+          <div aria-label="Potencia del equipo con WebAssembly">
+            <p>
+              Potencia del equipo: <strong>{resultadoWasm.potencia}</strong>{" "}
+              (paridad JS: <strong>{calcularPotenciaJs(equipo)}</strong>)
+            </p>
+            <p>
+              Motor: <strong>{resultadoWasm.motor}</strong> · Carga:{" "}
+              {resultadoWasm.tiempoCargaMs} ms · Cálculo:{" "}
+              {resultadoWasm.tiempoCalculoMs} ms
+            </p>
+            {resultadoWasm.errorCarga && (
+              <p role="status">
+                Fallback JS activo ({resultadoWasm.errorCarga})
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setSimularFalloWasm((actual) => !actual)}
+            >
+              {simularFalloWasm
+                ? "Usar /potencia.wasm"
+                : "Simular carga fallida de WASM"}
+            </button>
+          </div>
         )}
       </section>
 
