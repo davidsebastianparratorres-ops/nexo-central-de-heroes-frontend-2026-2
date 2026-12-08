@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo } from "../lib/servicios";
+import { crearEquipo, crearAsignacion } from "../lib/operaciones";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -34,16 +34,23 @@ export function PanelEquipo({ misionId }: Props) {
 
     setGuardando(true);
     try {
-      await crearEquipo(sesion.token, {
+      const creado = (await crearEquipo(sesion.token, {
         nombre: nombreEquipo.trim(),
         integrantes: ids,
-      });
+      })) as { id?: number };
+
+      if (typeof creado?.id === "number") {
+        await crearAsignacion(sesion.token, {
+          equipoId: creado.id,
+          misionId,
+        });
+      }
       setMensajeEstado("Equipo guardado");
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       const detalle = errorHttp?.message || "No se pudo guardar el equipo.";
       setErrorGuardar(
-        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle
+        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle,
       );
     } finally {
       setGuardando(false);
