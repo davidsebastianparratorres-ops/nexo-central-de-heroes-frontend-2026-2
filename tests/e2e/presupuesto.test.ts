@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { crearPresupuesto } from "../../labs/signals/src/presupuesto";
 
 describe("presupuesto.ts (Paso 23 · Signals)", () => {

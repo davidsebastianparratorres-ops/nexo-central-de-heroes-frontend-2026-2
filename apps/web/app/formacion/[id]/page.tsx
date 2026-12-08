@@ -1,15 +1,14 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { BriefingMision } from "../../../components/BriefingMision";
+import { CatalogoReclutable } from "../../../components/CatalogoReclutable";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
-import { Pendiente } from "../../../components/Pendiente";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Formación de un equipo para una misión. La clase tema-formacion cambia el acento a
-// dorado en todo lo que está dentro (paso 31), sin estilos nuevos en los componentes.
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
@@ -22,11 +21,9 @@ export default async function Formacion({ params }: Props) {
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
           <FiltrosCatalogo />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar
-            despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
-          </Pendiente>
+          <Suspense fallback={<p role="status">Cargando héroes…</p>}>
+            <CatalogoReclutable />
+          </Suspense>
         </section>
         <PanelEquipo misionId={misionId} />
       </div>

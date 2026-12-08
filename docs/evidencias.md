@@ -172,10 +172,19 @@ Pendiente: Aplicar optimizaciones de rendimiento en la aplicación principal (pa
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/cacheCatalogo.ts` (`crearCacheCatalogo`, `obtener`, `invalidar`), `apps/web/lib/catalogoPublico.ts` (`cacheCatalogoPublico`, `descargarCatalogoCompleto`) y `apps/web/components/CatalogoReclutable.tsx` (botón `Actualizar`), integrado en `apps/web/app/formacion/[id]/page.tsx` y conectado con `apps/web/context/equipo.tsx`.
+Prueba o captura: `tests/e2e/cacheCatalogo.test.ts` ejecutado con `npm test` (validando deduplicación de lecturas simultáneas, hit de caché, invalidación, no almacenamiento de errores y protección contra condiciones de carrera), además de mediciones en DevTools (`Network` y `Lighthouse` x3) sobre `npm start` en `http://localhost:3000/formacion/1`:
+
+| Escenario / Métrica | Medición registrada |
+| :--- | :--- |
+| Carga inicial `/formacion/1` (`Network`) | 3 peticiones (`heroes?pagina=1..3`: `607 ms`, `416 ms`, `402 ms`), total **`1425 ms`** (`2.6 kB`) |
+| Reingreso a `/formacion/1` (`cacheCatalogoPublico`) | **0 peticiones de red, `0 ms`** (hit en memoria) |
+| Clic en botón `Actualizar` (`invalidar()`) | 3 peticiones nuevas, total **`894 ms`** |
+| Lighthouse Corrida 1 / 2 / 3 (Mediana) | Performance: `85 / 85 / 85` (mediana **`85`**) · LCP: `0.5 s / 0.4 s / 0.4 s` (mediana **`0.4 s`**) · TBT: `0 ms / 0 ms / 0 ms` (mediana **`0 ms`**) · CLS: `0.303 / 0.303 / 0.303` (mediana **`0.303`**) |
+| Compilación de producción (`npm run build`) | Build de Next.js completado sin errores de tipos ni lint (`apps/web`) |
+
+Qué aprendí: A deduplicar promesas en vuelo y cachear respuestas exitosas en memoria separando datos públicos de datos privados de sesión, evitando condiciones de carrera mediante un contador de versión al invalidar (`1425 ms` en primera descarga frente a `0 ms` y `0` peticiones al volver a entrar). Asimismo, a interpretar métricas de laboratorio en Lighthouse (donde LCP fue `0.4 s` y TBT `0 ms`, mientras que el CLS de `0.303` refleja el desplazamiento al insertarse dinámicamente el briefing y el catálogo tras el fetch inicial, además de recordar que Lighthouse mide entorno local y no datos reales de campo CrUX).
+Pendiente: Implementar `normalizarIds` y registrar las decisiones de desarrollo asistido por IA en `docs/ia.md` (paso 26).
 
 ## Módulo 6 · Desarrollo asistido por IA
 
