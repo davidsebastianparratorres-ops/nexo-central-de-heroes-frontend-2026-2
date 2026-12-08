@@ -1,3 +1,4 @@
+import { EstadoCatalogo } from "./EstadoCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useReducer, useState } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
@@ -58,6 +59,22 @@ export function App() {
     nombre: "Apagón en el puerto",
     presupuesto: 0,
   });
+
+  const estadoCatalogo: "cargando" | "error" | "listo" = cargando
+    ? "cargando"
+    : error
+      ? "error"
+      : "listo";
+
+  const heroesResumen = visibles.map(({ id, nombre }) => ({ id, nombre }));
+
+  const manejarSeleccionHeroe = (id: number) => {
+    const encontrado = heroes.find((heroe) => heroe.id === id);
+    if (encontrado) {
+      setHeroeSeleccionado(encontrado);
+    }
+    dispatch({ tipo: "añadir", id });
+  };
 
   const abrirDetalleMision = async () => {
     try {
@@ -190,6 +207,13 @@ export function App() {
               </select>
 
               <a href={enlace}>Compartir filtros</a>
+              <EstadoCatalogo
+                estado={estadoCatalogo}
+                heroes={heroesResumen}
+                error={error}
+                onReintentar={reintentar}
+                onSeleccionar={manejarSeleccionHeroe}
+              />
               <h2>{visibles.length} héroes disponibles</h2>
               <div className="catalogo">
                 {visibles.map((heroe) => (
