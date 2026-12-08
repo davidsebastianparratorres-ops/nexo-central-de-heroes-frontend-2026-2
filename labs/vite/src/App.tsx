@@ -1,68 +1,42 @@
-import {
-  validarCatalogo,
-  type EstadoCarga,
-} from "../../../packages/dominio/estado";
-import { cargarJSON } from "../../../packages/dominio/cargar";
+import { useState } from "react";
+import { useCatalogo } from "./useCatalogo";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function App() {
-  const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
-    estado: "cargando",
-  });
-  const [intento, setIntento] = useState(0);
-  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
-    null,
-  );
-  const [busqueda, setBusqueda] = useState("");
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
-  const [detalleMision, setDetalleMision] = useState<string | null>(null);
-  const onReclutar = (heroe: Heroe) =>
-    setEquipo((actual) => reclutar(actual, heroe));
-  useEffect(() => {
-  const controller = new AbortController();
-  setEstadoCarga({ estado: "cargando" });
-
   const baseUrl =
     import.meta.env.VITE_API_URL ||
     "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
-  cargarJSON<unknown>(`${baseUrl}/catalogo`, controller.signal)
-    .then((datos) => {
-      const validacion = validarCatalogo(datos);
-      if (!validacion.ok) {
-        setEstadoCarga({ estado: "error", mensaje: validacion.error });
-        return;
-      }
-      setEstadoCarga({ estado: "listo", datos: validacion.heroes });
-    })
-    .catch((e: unknown) => {
-      if (!controller.signal.aborted) {
-        setEstadoCarga({
-          estado: "error",
-          mensaje: e instanceof Error ? e.message : String(e),
-        });
-      }
-    });
+  const [mostrarCatalogo, setMostrarCatalogo] = useState(true);
+  const { heroes, cargando, error, reintentar } = useCatalogo(
+    `${baseUrl}/catalogo`
+  );
 
-  return () => controller.abort();
-}, [intento]);
+  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
+    null
+  );
+  const [busqueda, setBusqueda] = useState("");
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [detalleMision, setDetalleMision] = useState<string | null>(null);
 
-  const visibles =
-    estadoCarga.estado === "listo"
-      ? filtrarHeroes(estadoCarga.datos, busqueda)
-      : [];
+  const onReclutar = (heroe: Heroe) => {
+    setHeroeSeleccionado(heroe);
+    setEquipo((actual) => reclutar(actual, heroe));
+  };
 
-  const resumen = resumirEquipo(estadoCarga.estado === "listo" ? visibles : []);
+  const visibles = !cargando && !error ? filtrarHeroes(heroes, busqueda) : [];
+  const resumen = resumirEquipo(visibles);
+
   const etiqueta = etiquetaMision({
     nombre: "Apagón en el puerto",
     presupuesto: 0,
   });
+
   const abrirDetalleMision = async () => {
     try {
       const modulo = await import("../../../packages/dominio/etiqueta");
@@ -71,12 +45,13 @@ export function App() {
         presupuesto: etiqueta.presupuesto,
       });
       setDetalleMision(
-        `Detalle cargado: ${info.nombre} · Presupuesto: ${info.presupuesto}`,
+        `Detalle cargado: ${info.nombre} · Presupuesto: ${info.presupuesto}`
       );
     } catch {
       setDetalleMision("No fue posible cargar el detalle de la misión.");
     }
   };
+
   return (
     <main>
       <section aria-label="Encabezado de misión">
@@ -89,12 +64,14 @@ export function App() {
         </button>
         {detalleMision && <p role="status">{detalleMision}</p>}
       </section>
+
       <p>
         {resumen.coste} créditos · {resumen.potencia} de potencia
         {resumen.roles.length > 0
           ? ` · Roles: ${resumen.roles.join(", ")}`
           : ""}
       </p>
+
       <header>
         <p>RETO 04 · Equipo: {equipo.length} / 4</p>
         <h1>NEXO</h1>
@@ -108,43 +85,61 @@ export function App() {
             {heroeSeleccionado ? heroeSeleccionado.nombre : "Ninguno"}
           </strong>
         </p>
-        <button type="button">
+        <button
+          type="button"
+          onClick={() => {
+            if (heroeSeleccionado) {
+              setEquipo((actual) => reclutar(actual, heroeSeleccionado));
+            }
+          }}
+        >
           {heroeSeleccionado
-            ? `Héroe elegido: ${heroeSeleccionado.nombre}`
+            ? `Reclutar elegido: ${heroeSeleccionado.nombre}`
             : "Sin héroe elegido"}
         </button>
       </section>
 
-      {estadoCarga.estado === "cargando" ? (
-        <p role="status">Buscando héroes…</p>
-      ) : estadoCarga.estado === "error" ? (
-        <div role="alert">
-          <p>{estadoCarga.mensaje}</p>
-          <button type="button" onClick={() => setIntento((n) => n + 1)}>
-            Reintentar
-          </button>
-        </div>
-      ) : (
-        <>
-          <label htmlFor="buscar-heroe">Buscar agente</label>
-          <input
-            id="buscar-heroe"
-            type="search"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Ej. BRUMA"
-          />
-          <h2>{visibles.length} héroes disponibles</h2>
-          <div className="catalogo">
-            {visibles.map((heroe) => (
-              <TarjetaHeroe
-                key={heroe.id}
-                heroe={heroe}
-                onReclutar={onReclutar}
+      <button
+        type="button"
+        onClick={() => setMostrarCatalogo((actual) => !actual)}
+      >
+        {mostrarCatalogo ? "Desmontar catálogo" : "Montar catálogo"}
+      </button>
+
+      {mostrarCatalogo && (
+        <section aria-label="Catálogo de héroes">
+          {cargando ? (
+            <p role="status">Buscando héroes…</p>
+          ) : error ? (
+            <div role="alert">
+              <p>{error}</p>
+              <button type="button" onClick={reintentar}>
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <>
+              <label htmlFor="buscar-heroe">Buscar agente</label>
+              <input
+                id="buscar-heroe"
+                type="search"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Ej. BRUMA"
               />
-            ))}
-          </div>
-        </>
+              <h2>{visibles.length} héroes disponibles</h2>
+              <div className="catalogo">
+                {visibles.map((heroe) => (
+                  <TarjetaHeroe
+                    key={heroe.id}
+                    heroe={heroe}
+                    onReclutar={onReclutar}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
       )}
     </main>
   );
