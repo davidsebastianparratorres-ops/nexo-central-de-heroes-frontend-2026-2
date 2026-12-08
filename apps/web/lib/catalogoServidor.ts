@@ -1,0 +1,20 @@
+type ErrorHttp = Error & { status?: number };
+
+export async function cargarCatalogoServidor(api: string): Promise<unknown> {
+  const baseNormalizada = api.replace(/\/+$/, "");
+  const url = `${baseNormalizada}/catalogo`;
+
+  const respuesta = await fetch(url, {
+    cache: "no-store",
+  });
+
+  if (!respuesta.ok) {
+    const error: ErrorHttp = new Error(
+      `Error HTTP ${respuesta.status} al cargar el catálogo`
+    );
+    error.status = respuesta.status;
+    throw error;
+  }
+
+  return await respuesta.json();
+}
