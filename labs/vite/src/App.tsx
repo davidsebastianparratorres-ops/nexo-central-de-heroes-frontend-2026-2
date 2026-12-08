@@ -2,6 +2,7 @@ import {
   validarCatalogo,
   type EstadoCarga,
 } from "../../../packages/dominio/estado";
+import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { useEffect, useState } from "react";
@@ -17,7 +18,8 @@ export function App() {
     null,
   );
   const [busqueda, setBusqueda] = useState("");
-
+  const [equipo, setEquipo] = useState<Heroe[]>([])
+  const onReclutar = (heroe: Heroe) => setEquipo((actual) => reclutar(actual, heroe));
   useEffect(() => {
     const controller = new AbortController();
     setEstadoCarga({ estado: "cargando" });
@@ -66,7 +68,7 @@ export function App() {
           : ""}
       </p>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p>RETO 04 · Equipo: {equipo.length} / 4</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
@@ -110,7 +112,7 @@ export function App() {
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={(elegido) => setHeroeSeleccionado(elegido)}
+                onReclutar={onReclutar}
               />
             ))}
           </div>
