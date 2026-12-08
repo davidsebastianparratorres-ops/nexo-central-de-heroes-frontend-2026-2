@@ -10,7 +10,7 @@ export function resumirEquipo(equipo: Heroe[]) {
   const sumaStats = equipo.reduce(
     (acumulado, heroe) =>
       acumulado + heroe.fuerza + heroe.inteligencia + heroe.velocidad,
-    0
+    0,
   );
   const potencia = Math.round(sumaStats / 3);
 

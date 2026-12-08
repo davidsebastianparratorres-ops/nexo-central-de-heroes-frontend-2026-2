@@ -1,4 +1,3 @@
-
 export type Props = {
   estado: "cargando" | "error" | "listo";
   heroes: { id: number; nombre: string }[];
