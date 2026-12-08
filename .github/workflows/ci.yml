@@ -1,0 +1,57 @@
+name: Calidad
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar linter
+        run: npm run lint
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test -- --run
+
+      - name: Compilar proyecto
+        run: npm run build
+
+  verificar-subproyectos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar y compilar apps/web
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Instalar y compilar labs/signals
+        working-directory: labs/signals
+        run: |
+          npm ci
+          npm run lint
+          npm run build
