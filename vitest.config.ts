@@ -6,7 +6,7 @@ export default defineConfig({
       "**/node_modules/**",
       "**/dist/**",
       "**/.next/**",
-      "tests/e2e/**",
+      "tests/e2e/recorrido.spec.ts",
       "plantillas/**",
     ],
   },
