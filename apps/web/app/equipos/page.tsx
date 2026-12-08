@@ -11,6 +11,7 @@ import {
   eliminarAsignacion,
 } from "../../lib/operaciones";
 import { interpretarEquipo, type Equipo } from "../../lib/respuestaEquipo";
+import { asignarEquipo } from "../../lib/consultas";
 
 type AsignacionGuardada = {
   id: number;
@@ -32,16 +33,21 @@ export default function MisEquipos() {
 
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nuevoNombre, setNuevoNombre] = useState("");
+  const [ultimoEquipoAsignar, setUltimoEquipoAsignar] = useState<number | null>(
+    null
+  );
 
   const cargarDatos = useCallback(async () => {
     if (!sesion?.token) return;
     setCargando(true);
     setError("");
+    setUltimoEquipoAsignar(null);
     try {
       const [listaEq, listaAsig] = await Promise.all([
         listarEquipos(sesion.token),
         listarAsignaciones(sesion.token),
       ]);
+
       const equiposValidos: Equipo[] = [];
       let huboFormatoInvalido = false;
 
@@ -60,16 +66,17 @@ export default function MisEquipos() {
       if (huboFormatoInvalido) {
         setError("Algunos equipos recibidos tienen formato inválido.");
       }
+
       setAsignaciones(
-        Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : [],
+        Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : []
       );
     } catch (err) {
       const e = err as ErrorConEstado;
-      setError(e?.message || "No se pudieron cargar los equipos.");
       if (e?.status === 401) {
         limpiarSesion();
         return;
       }
+      setError(e?.message || "No se pudieron cargar los equipos.");
     } finally {
       setCargando(false);
     }
@@ -84,6 +91,7 @@ export default function MisEquipos() {
     if (!sesion?.token || editandoId === null) return;
     setError("");
     setMensaje("");
+    setUltimoEquipoAsignar(null);
 
     try {
       await actualizarEquipo(sesion.token, editandoId, {
@@ -95,11 +103,11 @@ export default function MisEquipos() {
       await cargarDatos();
     } catch (err) {
       const e = err as ErrorConEstado;
-      setError(e?.message || "No se pudo actualizar el equipo.");
       if (e?.status === 401) {
         limpiarSesion();
         return;
       }
+      setError(e?.message || "No se pudo actualizar el equipo.");
     }
   }
 
@@ -107,6 +115,7 @@ export default function MisEquipos() {
     if (!sesion?.token) return;
     setError("");
     setMensaje("");
+    setUltimoEquipoAsignar(null);
 
     try {
       await eliminarEquipo(sesion.token, id);
@@ -114,9 +123,13 @@ export default function MisEquipos() {
       await cargarDatos();
     } catch (err) {
       const e = err as ErrorConEstado;
+      if (e?.status === 401) {
+        limpiarSesion();
+        return;
+      }
       if (e?.status === 409) {
         setError(
-          "No se puede eliminar el equipo porque tiene asignaciones activas. Elimina primero sus asignaciones.",
+          "No se puede eliminar el equipo porque tiene asignaciones activas. Elimina primero sus asignaciones."
         );
       } else {
         setError(e?.message || "No se pudo eliminar el equipo.");
@@ -128,6 +141,7 @@ export default function MisEquipos() {
     if (!sesion?.token) return;
     setError("");
     setMensaje("");
+    setUltimoEquipoAsignar(null);
 
     try {
       await eliminarAsignacion(sesion.token, id);
@@ -135,11 +149,33 @@ export default function MisEquipos() {
       await cargarDatos();
     } catch (err) {
       const e = err as ErrorConEstado;
-      setError(e?.message || "No se pudo eliminar la asignación.");
       if (e?.status === 401) {
         limpiarSesion();
         return;
       }
+      setError(e?.message || "No se pudo eliminar la asignación.");
+    }
+  }
+
+  // 👇 Manejador de asignación por GraphQL (Paso 22), justo antes del return de !sesion
+  async function manejarAsignarEquipo(equipoId: number, misionId = 1) {
+    if (!sesion?.token) return;
+    setError("");
+    setMensaje("");
+    setUltimoEquipoAsignar(equipoId);
+
+    try {
+      await asignarEquipo(sesion.token, { equipoId, misionId });
+      setUltimoEquipoAsignar(null);
+      setMensaje("Equipo asignado a la misión.");
+      await cargarDatos();
+    } catch (err) {
+      const e = err as ErrorConEstado;
+      if (e?.status === 401) {
+        limpiarSesion();
+        return;
+      }
+      setError(e?.message || "No se pudo asignar el equipo por GraphQL.");
     }
   }
 
@@ -166,7 +202,16 @@ export default function MisEquipos() {
       {error && (
         <div role="alert">
           <p>{error}</p>
-          <button type="button" onClick={cargarDatos}>
+          <button
+            type="button"
+            onClick={() => {
+              if (ultimoEquipoAsignar !== null) {
+                manejarAsignarEquipo(ultimoEquipoAsignar, 1);
+              } else {
+                cargarDatos();
+              }
+            }}
+          >
             Reintentar
           </button>
         </div>
@@ -192,6 +237,12 @@ export default function MisEquipos() {
                 </button>{" "}
                 <button
                   type="button"
+                  onClick={() => manejarAsignarEquipo(equipo.id, 1)}
+                >
+                  Asignar
+                </button>{" "}
+                <button
+                  type="button"
                   onClick={() => manejarEliminarEquipo(equipo.id)}
                 >
                   Eliminar
@@ -208,7 +259,10 @@ export default function MisEquipos() {
                       onChange={(e) => setNuevoNombre(e.target.value)}
                     />
                     <button type="submit">Guardar cambios</button>
-                    <button type="button" onClick={() => setEditandoId(null)}>
+                    <button
+                      type="button"
+                      onClick={() => setEditandoId(null)}
+                    >
                       Cancelar
                     </button>
                   </form>
@@ -220,7 +274,9 @@ export default function MisEquipos() {
       </section>
 
       <section aria-labelledby="titulo-asignaciones">
-        <h2 id="titulo-asignaciones">Asignaciones ({asignaciones.length})</h2>
+        <h2 id="titulo-asignaciones">
+          Asignaciones ({asignaciones.length})
+        </h2>
         {asignaciones.length === 0 && !cargando ? (
           <p>No tienes asignaciones registradas.</p>
         ) : (
