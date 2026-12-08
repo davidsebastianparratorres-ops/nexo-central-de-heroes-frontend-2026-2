@@ -1,20 +1,56 @@
+"use client";
+
+import { EnlaceHeroe } from "./EnlaceHeroe";
+import { useEquipo } from "../context/equipo";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { Pendiente } from "./Pendiente";
 
 type Props = {
   heroe: Heroe;
   seleccionada?: boolean;
 };
 
-// Tarjeta de un héroe del catálogo. Recibe los datos por props; no hace peticiones.
-export function TarjetaHeroe({ heroe }: Props) {
+export function TarjetaHeroe({ heroe, seleccionada = false }: Props) {
+  const { despachar } = useEquipo();
+
+  const posicionFondo =
+    heroe.arte && heroe.arte.columnas > 1 && heroe.arte.filas > 1
+      ? `${(heroe.arte.columna / (heroe.arte.columnas - 1)) * 100}% ${
+          (heroe.arte.fila / (heroe.arte.filas - 1)) * 100
+        }%`
+      : "0% 0%";
+
   return (
-    <Pendiente pasos={[2, 15, 36]} titulo={`Tarjeta de ${heroe.nombre}`}>
-      Lleva aquí tu TarjetaHeroe del laboratorio (paso 2): retrato del atlas,
-      rol, coste, estadísticas y botón Reclutar que despacha{" "}
-      {'{ tipo: "añadir", id }'} al EquipoContext. El nombre enlaza al
-      expediente con EnlaceHeroe (paso 15). Los estilos van en
-      TarjetaHeroe.module.css (paso 36).
-    </Pendiente>
+    <article data-seleccionada={seleccionada ? "true" : "false"}>
+      {heroe.arte && (
+        <div
+          className="retrato"
+          role="img"
+          aria-label={heroe.nombre}
+          style={{
+            backgroundImage: `url(${heroe.arte.retrato})`,
+            backgroundSize: `${heroe.arte.columnas * 100}% ${heroe.arte.filas * 100}%`,
+            backgroundPosition: posicionFondo,
+            backgroundRepeat: "no-repeat",
+          }}
+        />
+      )}
+      <div className="ficha">
+        <h2>
+          <EnlaceHeroe heroe={{ id: heroe.id, nombre: heroe.nombre }} />
+        </h2>
+        <p>
+          {heroe.rol} · {heroe.coste} créditos
+        </p>
+        <p>
+          FUE {heroe.fuerza} · INT {heroe.inteligencia} · VEL {heroe.velocidad}
+        </p>
+        <button
+          type="button"
+          onClick={() => despachar({ tipo: "añadir", id: heroe.id })}
+        >
+          Reclutar
+        </button>
+      </div>
+    </article>
   );
 }
