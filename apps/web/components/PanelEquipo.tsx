@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useEquipo } from "../context/equipo";
@@ -15,7 +14,7 @@ type ErrorConEstado = Error & { status?: number };
 
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
 
   const [nombreEquipo, setNombreEquipo] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -52,6 +51,9 @@ export function PanelEquipo({ misionId }: Props) {
       setErrorGuardar(
         errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle,
       );
+      if (errorHttp?.status === 401) {
+        limpiarSesion();
+      }
     } finally {
       setGuardando(false);
     }
