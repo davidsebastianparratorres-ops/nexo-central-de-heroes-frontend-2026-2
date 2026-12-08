@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSesion } from "../context/sesion";
+import { cerrarSesion } from "../lib/autenticacion";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -10,10 +12,37 @@ const enlaces = [
   { href: "/equipos", texto: "Mis equipos" },
 ];
 
+type ErrorConEstado = Error & { status?: number };
+
 export function Cabecera() {
   const ruta = usePathname();
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
+  const [cerrando, setCerrando] = useState(false);
+  const [errorSalida, setErrorSalida] = useState("");
+
   const actual = (href: string) => (ruta === href ? "page" : undefined);
+
+  async function manejarSalir() {
+    if (!sesion) return;
+    setCerrando(true);
+    setErrorSalida("");
+
+    try {
+      await cerrarSesion(sesion.token);
+      limpiarSesion();
+    } catch (err) {
+      const errorHttp = err as ErrorConEstado;
+      if (errorHttp?.status === 401) {
+        limpiarSesion();
+        return;
+      }
+      setErrorSalida(
+        errorHttp?.message || "No se pudo cerrar sesión. Revisa tu conexión."
+      );
+    } finally {
+      setCerrando(false);
+    }
+  }
 
   return (
     <header className="cabecera-app">
@@ -39,11 +68,22 @@ export function Cabecera() {
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>
-          {/* Paso 19: llama a cerrarSesion(sesion.token) y después a limpiarSesion().
-              Si falla la red, muestra el error y permite reintentar. */}
-          <button type="button" className="boton-primario" disabled>
-            Salir
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={manejarSalir}
+            disabled={cerrando}
+          >
+            {cerrando ? "Saliendo…" : "Salir"}
           </button>
+          {errorSalida && (
+            <span role="alert">
+              {errorSalida}{" "}
+              <button type="button" onClick={manejarSalir} disabled={cerrando}>
+                Reintentar
+              </button>
+            </span>
+          )}
         </div>
       ) : (
         <Link href="/ingresar" className="boton-primario">

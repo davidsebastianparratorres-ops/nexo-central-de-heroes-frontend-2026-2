@@ -28,7 +28,7 @@ type AsignacionGuardada = {
 type ErrorConEstado = Error & { status?: number };
 
 export default function MisEquipos() {
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
   const [equipos, setEquipos] = useState<EquipoGuardado[]>([]);
   const [asignaciones, setAsignaciones] = useState<AsignacionGuardada[]>([]);
   const [cargando, setCargando] = useState(false);
@@ -49,15 +49,19 @@ export default function MisEquipos() {
       ]);
       setEquipos(Array.isArray(listaEq) ? (listaEq as EquipoGuardado[]) : []);
       setAsignaciones(
-        Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : []
+        Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : [],
       );
     } catch (err) {
       const e = err as ErrorConEstado;
       setError(e?.message || "No se pudieron cargar los equipos.");
+      if (e?.status === 401) {
+        limpiarSesion();
+        return;
+      }
     } finally {
       setCargando(false);
     }
-  }, [sesion?.token]);
+  }, [sesion?.token, limpiarSesion]);
 
   useEffect(() => {
     cargarDatos();
@@ -80,6 +84,10 @@ export default function MisEquipos() {
     } catch (err) {
       const e = err as ErrorConEstado;
       setError(e?.message || "No se pudo actualizar el equipo.");
+      if (e?.status === 401) {
+        limpiarSesion();
+        return;
+      }
     }
   }
 
@@ -96,7 +104,7 @@ export default function MisEquipos() {
       const e = err as ErrorConEstado;
       if (e?.status === 409) {
         setError(
-          "No se puede eliminar el equipo porque tiene asignaciones activas. Elimina primero sus asignaciones."
+          "No se puede eliminar el equipo porque tiene asignaciones activas. Elimina primero sus asignaciones.",
         );
       } else {
         setError(e?.message || "No se pudo eliminar el equipo.");
@@ -116,6 +124,10 @@ export default function MisEquipos() {
     } catch (err) {
       const e = err as ErrorConEstado;
       setError(e?.message || "No se pudo eliminar la asignación.");
+      if (e?.status === 401) {
+        limpiarSesion();
+        return;
+      }
     }
   }
 
@@ -184,10 +196,7 @@ export default function MisEquipos() {
                       onChange={(e) => setNuevoNombre(e.target.value)}
                     />
                     <button type="submit">Guardar cambios</button>
-                    <button
-                      type="button"
-                      onClick={() => setEditandoId(null)}
-                    >
+                    <button type="button" onClick={() => setEditandoId(null)}>
                       Cancelar
                     </button>
                   </form>
@@ -199,9 +208,7 @@ export default function MisEquipos() {
       </section>
 
       <section aria-labelledby="titulo-asignaciones">
-        <h2 id="titulo-asignaciones">
-          Asignaciones ({asignaciones.length})
-        </h2>
+        <h2 id="titulo-asignaciones">Asignaciones ({asignaciones.length})</h2>
         {asignaciones.length === 0 && !cargando ? (
           <p>No tienes asignaciones registradas.</p>
         ) : (
