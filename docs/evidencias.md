@@ -144,24 +144,24 @@ Pendiente: Validar y tipar estrictamente las respuestas de la API en tiempo de e
 
 ## Módulo 5 · APIs type-safe
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/respuestaEquipo.ts` (`Equipo`, `ResultadoEquipo`, `esEquipo`, `interpretarEquipo`), integrado en `apps/web/components/PanelEquipo.tsx` y `apps/web/app/equipos/page.tsx`.
+Prueba o captura: `tests/e2e/respuestaEquipo.test.ts` ejecutado con `npm test` (validando aceptación de `Equipo` válido, rechazo de `id` como string, enteros no positivos, `null`, campos ausentes y números no finitos o negativos como `NaN`, `Infinity` y `-1`); también pasaron `npm run typecheck`, `npm run lint` y `npm run build` en `apps/web`.
+Qué aprendí: A validar datos externos (`unknown`) en tiempo de ejecución mediante *type guards* y *narrowing* de TypeScript (`in`, `Number.isInteger`, `Number.isFinite`) sin recurrir a aserciones inseguras (`as`), devolviendo un tipo discriminado (`{ ok: true, equipo } | { ok: false, error }`) que separa fallos de contrato JSON de errores HTTP o de red.
+Pendiente: Implementar las consultas y mutaciones GraphQL (`consultarMision` y `asignarEquipo`) en el paso 22.
 
 ## Módulo 5 · GraphQL
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/consultas.ts` (`consultarMision`, `asignarEquipo`, `ejecutarGraphQL`), integrado en `apps/web/components/BriefingMision.tsx`, `apps/web/app/formacion/[id]/page.tsx`, `apps/web/components/PanelEquipo.tsx` y `apps/web/app/equipos/page.tsx`.
+Prueba o captura: `tests/e2e/consultas.test.ts` ejecutado con `npm test` (validando `query` `mision(id: $id)`, `mutation` `asignarEquipo(input: $input)` con `Bearer token`, lanzamiento de `Error` cuando HTTP 200 devuelve `errors` como `"Sin permiso"`, y fallos HTTP o de red); también pasaron `npm run typecheck`, `npm run lint` y `npm run build` en `apps/web`.
+Qué aprendí: A consumir un único endpoint GraphQL (`POST /graphql`) enviando `{ query, variables }` tipadas, inspeccionar explícitamente el arreglo `errors` incluso cuando el servidor responde con estado HTTP `200`, y gestionar la accesibilidad del foco en diálogos modales (`Escape` y retorno de foco al disparador).
+Pendiente: Completar los siguientes pasos del taller en el módulo 6 (integración de catálogo en formación, pruebas E2E con Playwright y estilos finales).
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/signals/src/presupuesto.ts` (`crearPresupuesto`, `costes`, `disponible`, `añadir`, `retirar`) y `labs/signals/src/App.tsx` (`PanelSignals`, `PanelReactEstado`, `reclutados`, `potenciaTotal`).
+Prueba o captura: `tests/e2e/presupuesto.test.ts` ejecutado con `npm test` (validando el cálculo derivado `100 → 75 → 45 → 70`, notificaciones mediante `subscribe` sin mutar el arreglo anterior e independencia entre instancias de `crearPresupuesto`), junto con `npm run build` en `labs/signals` y la comparación de renderizados en `http://localhost:5173/`.
+Qué aprendí: A modelar estado reactivo granular fuera de React con `signal` y valores derivados con `computed` (`@preact/signals-core`), evitando efectos secundarios de sincronización (`useEffect`). Mientras que **Signals** conviene para estado compartido que cambia con alta frecuencia y valores derivados (ya que actualiza únicamente los componentes suscritos sin envolver la app en proveedores), **React `useState` / `Context`** resulta más adecuado para estado local de interfaz o datos de sesión poco frecuentes integrados en el ciclo de vida estándar de Next.js.
+Pendiente: Implementar el módulo de cálculo pesado en WebAssembly (`wasm/`, paso 24) y optimizar el rendimiento de la aplicación principal (paso 25).
 
 ## Módulo 6 · WebAssembly
 
