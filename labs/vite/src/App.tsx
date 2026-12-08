@@ -2,6 +2,7 @@ import {
   validarCatalogo,
   type EstadoCarga,
 } from "../../../packages/dominio/estado";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -24,37 +25,33 @@ export function App() {
   const onReclutar = (heroe: Heroe) =>
     setEquipo((actual) => reclutar(actual, heroe));
   useEffect(() => {
-    const controller = new AbortController();
-    setEstadoCarga({ estado: "cargando" });
+  const controller = new AbortController();
+  setEstadoCarga({ estado: "cargando" });
 
-    fetch(
-      (import.meta.env.VITE_API_URL ||
-        "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-      { signal: controller.signal },
-    )
-      .then((r) => {
-        if (!r.ok) throw new Error("No pudimos cargar los héroes");
-        return r.json();
-      })
-      .then((datos: unknown) => {
-        const validacion = validarCatalogo(datos);
-        if (!validacion.ok) {
-          setEstadoCarga({ estado: "error", mensaje: validacion.error });
-          return;
-        }
-        setEstadoCarga({ estado: "listo", datos: validacion.heroes });
-      })
-      .catch((e: unknown) => {
-        if (!controller.signal.aborted) {
-          setEstadoCarga({
-            estado: "error",
-            mensaje: e instanceof Error ? e.message : String(e),
-          });
-        }
-      });
+  const baseUrl =
+    import.meta.env.VITE_API_URL ||
+    "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
-    return () => controller.abort();
-  }, [intento]);
+  cargarJSON<unknown>(`${baseUrl}/catalogo`, controller.signal)
+    .then((datos) => {
+      const validacion = validarCatalogo(datos);
+      if (!validacion.ok) {
+        setEstadoCarga({ estado: "error", mensaje: validacion.error });
+        return;
+      }
+      setEstadoCarga({ estado: "listo", datos: validacion.heroes });
+    })
+    .catch((e: unknown) => {
+      if (!controller.signal.aborted) {
+        setEstadoCarga({
+          estado: "error",
+          mensaje: e instanceof Error ? e.message : String(e),
+        });
+      }
+    });
+
+  return () => controller.abort();
+}, [intento]);
 
   const visibles =
     estadoCarga.estado === "listo"
