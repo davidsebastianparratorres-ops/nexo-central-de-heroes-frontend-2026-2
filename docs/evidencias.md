@@ -188,10 +188,10 @@ Pendiente: Implementar `normalizarIds` y registrar las decisiones de desarrollo 
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/normalizarIds.ts` (`normalizarIds`), integrado en `apps/web/components/PanelEquipo.tsx` (`manejarImportarSeleccion`), y registro completo en `docs/ia.md`.
+Prueba o captura: `tests/e2e/normalizarIds.test.ts` ejecutado con `npx vitest run` (`[2, "2", 0, -3, 1.5, true, 2, 9]` → `[2, 9]`, manejo de entradas no-array y preservación de inmutabilidad), junto con `npm run typecheck` y `npm run lint`.
+Qué aprendí: A auditar críticamente código generado por IA en lugar de aceptarlo sin pruebas —detectando fallos de coerción implícita (`Number`), filtros incompletos (`Boolean`) y ausencia de validación de entrada en `valor.map(Number).filter(Boolean)`—, y a documentar de forma trazable prompts, fragmentos recibidos, sugerencias rechazadas y pruebas automatizadas sin exponer credenciales.
+Pendiente: Configurar el flujo de integración continua CI/CD (paso 27) y el despliegue en producción (paso 28).
 
 ## Módulo 6 · CI/CD y DevOps
 

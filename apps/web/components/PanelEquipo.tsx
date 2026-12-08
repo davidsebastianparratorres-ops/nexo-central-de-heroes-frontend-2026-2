@@ -12,6 +12,7 @@ import { asignarEquipo } from "../lib/consultas";
 import { equipoSchema } from "../lib/formulario";
 import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
 type Props = {
@@ -64,6 +65,8 @@ export function PanelEquipo({
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
   const [asignando, setAsignando] = useState(false);
   const [errorAsignacion, setErrorAsignacion] = useState("");
+  const [seleccionImportada, setSeleccionImportada] = useState("");
+  const [errorImportacion, setErrorImportacion] = useState("");
 
   const {
     register,
@@ -104,6 +107,29 @@ export function PanelEquipo({
     typeof presupuestoMision === "number" && resumen.coste > presupuestoMision;
   const faltaPotencia =
     typeof objetivoMision === "number" && resumen.potencia < objetivoMision;
+
+  function manejarImportarSeleccion() {
+    setErrorImportacion("");
+    try {
+      const crudo: unknown = JSON.parse(seleccionImportada);
+      const idsLimpios = normalizarIds(crudo);
+      if (idsLimpios.length === 0) {
+        setErrorImportacion(
+          "La selección importada no contiene IDs enteros positivos válidos."
+        );
+        return;
+      }
+      despachar({ tipo: "vaciar" });
+      for (const id of idsLimpios) {
+        despachar({ tipo: "añadir", id });
+      }
+      setSeleccionImportada("");
+    } catch {
+      setErrorImportacion(
+        "Formato inválido. Pega un arreglo JSON de IDs, por ejemplo: [1, 3, 5]."
+      );
+    }
+  }
 
   async function ejecutarAsignacion(equipoId: number) {
     if (!sesion?.token) return;
@@ -231,6 +257,21 @@ export function PanelEquipo({
           </p>
         </section>
       )}
+
+      <div>
+        <label htmlFor="importar-ids">Importar selección de IDs (JSON)</label>
+        <input
+          id="importar-ids"
+          type="text"
+          value={seleccionImportada}
+          onChange={(e) => setSeleccionImportada(e.target.value)}
+          placeholder="Ej. [2, 5, 9]"
+        />
+        <button type="button" onClick={manejarImportarSeleccion}>
+          Importar IDs
+        </button>
+        {errorImportacion && <p role="alert">{errorImportacion}</p>}
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
