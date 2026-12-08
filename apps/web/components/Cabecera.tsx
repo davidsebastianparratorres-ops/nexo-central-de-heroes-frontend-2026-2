@@ -37,7 +37,7 @@ export function Cabecera() {
         return;
       }
       setErrorSalida(
-        errorHttp?.message || "No se pudo cerrar sesión. Revisa tu conexión."
+        errorHttp?.message || "No se pudo cerrar sesión. Revisa tu conexión.",
       );
     } finally {
       setCerrando(false);
@@ -50,6 +50,7 @@ export function Cabecera() {
         NEXO
       </Link>
       <nav aria-label="Principal">
+        
         {enlaces.map((enlace) => (
           <Link
             key={enlace.href}
@@ -65,6 +66,7 @@ export function Cabecera() {
           </Link>
         )}
       </nav>
+
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>

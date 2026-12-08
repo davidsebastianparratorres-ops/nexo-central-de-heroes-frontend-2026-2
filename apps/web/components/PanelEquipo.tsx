@@ -1,42 +1,151 @@
 "use client";
-import { useState, type FormEvent } from "react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo, crearAsignacion } from "../lib/operaciones";
+import { equipoSchema } from "../lib/formulario";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
+import type { Heroe } from "../../../packages/dominio/tipos";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
   misionId: number;
+  catalogo?: Heroe[];
+  presupuestoMision?: number;
+  objetivoMision?: number;
+  rolesRequeridos?: string[];
 };
 
-type ErrorConEstado = Error & { status?: number };
+type ErrorConEstado = Error & {
+  status?: number;
+  campos?: Record<string, string>;
+};
 
-export function PanelEquipo({ misionId }: Props) {
-  const { ids } = useEquipo();
+const formularioEquipoSchema = z.object({
+  nombre: equipoSchema.shape.nombre,
+  integrantes: z
+    .array(
+      z.object({
+        heroeId: z
+          .number({ message: "Selecciona o escribe un ID válido." })
+          .int("El ID debe ser entero.")
+          .positive("El ID debe ser positivo."),
+      })
+    )
+    .min(2, "Un equipo necesita al menos 2 integrantes.")
+    .max(4, "Un equipo admite como máximo 4 integrantes.")
+    .refine(
+      (lista) =>
+        new Set(lista.map((item) => item.heroeId)).size === lista.length,
+      { message: "No se permiten integrantes repetidos." }
+    ),
+});
+
+type ValoresFormularioEquipo = z.infer<typeof formularioEquipoSchema>;
+
+export function PanelEquipo({
+  misionId,
+  catalogo = [],
+  presupuestoMision,
+  objetivoMision,
+  rolesRequeridos = [],
+}: Props) {
+  const { ids, despachar } = useEquipo();
   const { sesion, limpiarSesion } = useSesion();
 
-  const [nombreEquipo, setNombreEquipo] = useState("");
-  const [guardando, setGuardando] = useState(false);
   const [mensajeEstado, setMensajeEstado] = useState("");
-  const [errorGuardar, setErrorGuardar] = useState("");
+  const [errorServidor, setErrorServidor] = useState("");
 
-  async function manejarGuardar(evento: FormEvent) {
-    evento.preventDefault();
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ValoresFormularioEquipo>({
+    resolver: zodResolver(formularioEquipoSchema),
+    defaultValues: {
+      nombre: "",
+      integrantes: ids.map((heroeId) => ({ heroeId })),
+    },
+  });
+
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: "integrantes",
+  });
+
+  // Sincroniza los campos dinámicos cuando se reclutan héroes desde las tarjetas
+  useEffect(() => {
+    replace(ids.map((heroeId) => ({ heroeId })));
+  }, [ids, replace]);
+
+  const integrantesActuales = watch("integrantes") ?? [];
+  const idsSeleccionados = integrantesActuales
+    .map((item) => Number(item.heroeId))
+    .filter((n) => Number.isInteger(n) && n > 0);
+
+  const heroesEquipo = catalogo.filter((h) => idsSeleccionados.includes(h.id));
+  const resumen = resumirEquipo(heroesEquipo);
+
+  const rolesFaltantes = rolesRequeridos.filter(
+    (rol) => !resumen.roles.includes(rol)
+  );
+  const superaPresupuesto =
+    typeof presupuestoMision === "number" && resumen.coste > presupuestoMision;
+  const faltaPotencia =
+    typeof objetivoMision === "number" && resumen.potencia < objetivoMision;
+
+  async function onSubmit(valores: ValoresFormularioEquipo) {
     setMensajeEstado("");
-    setErrorGuardar("");
+    setErrorServidor("");
 
     if (!sesion?.token) {
-      setErrorGuardar("Debes iniciar sesión para guardar un equipo.");
+      setErrorServidor("Debes iniciar sesión para guardar un equipo.");
       return;
     }
 
-    setGuardando(true);
+    const validacion = equipoSchema.safeParse({
+      nombre: valores.nombre,
+      integrantes: valores.integrantes.map((item) => item.heroeId),
+    });
+
+    if (!validacion.success) {
+      setErrorServidor("Revisa los campos del formulario antes de enviar.");
+      return;
+    }
+
+    if (superaPresupuesto) {
+      setErrorServidor(
+        `El coste (${resumen.coste}) supera el presupuesto de la misión (${presupuestoMision}).`
+      );
+      return;
+    }
+
+    if (faltaPotencia) {
+      setErrorServidor(
+        `La potencia (${resumen.potencia}) no alcanza el objetivo (${objetivoMision}).`
+      );
+      return;
+    }
+
+    if (rolesFaltantes.length > 0) {
+      setErrorServidor(
+        `Faltan roles requeridos: ${rolesFaltantes.join(", ")}.`
+      );
+      return;
+    }
+
     try {
-      const creado = (await crearEquipo(sesion.token, {
-        nombre: nombreEquipo.trim(),
-        integrantes: ids,
-      })) as { id?: number };
+      const creado = (await crearEquipo(sesion.token, validacion.data)) as {
+        id?: number;
+      };
 
       if (typeof creado?.id === "number") {
         await crearAsignacion(sesion.token, {
@@ -44,73 +153,135 @@ export function PanelEquipo({ misionId }: Props) {
           misionId,
         });
       }
+
       setMensajeEstado("Equipo guardado");
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
-      const detalle = errorHttp?.message || "No se pudo guardar el equipo.";
-      setErrorGuardar(
-        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle,
-      );
       if (errorHttp?.status === 401) {
         limpiarSesion();
+        return;
       }
-    } finally {
-      setGuardando(false);
+      if (errorHttp?.campos?.nombre) {
+        setError("nombre", { message: errorHttp.campos.nombre });
+      }
+      const detalle = errorHttp?.message || "No se pudo guardar el equipo.";
+      setErrorServidor(
+        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle
+      );
     }
   }
 
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
-        Misión {misionId} · {ids.length} de 4 héroes
+        Misión {misionId} · {idsSeleccionados.length} de 4 héroes
       </p>
 
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar
-        cada uno. El reducer del paso 10 impide repetidos y un quinto
-        integrante.
-      </Pendiente>
+      {heroesEquipo.length > 0 && (
+        <section aria-label="Resumen del escuadrón">
+          <p>
+            Coste: <strong>{resumen.coste}</strong>
+            {typeof presupuestoMision === "number"
+              ? ` / ${presupuestoMision}`
+              : ""}{" "}
+            · Potencia: <strong>{resumen.potencia}</strong>
+            {typeof objetivoMision === "number" ? ` / ${objetivoMision}` : ""}
+          </p>
+          <p>
+            Roles:{" "}
+            {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
+          </p>
+        </section>
+      )}
 
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos
-        con la misión. El nombre del equipo y los integrantes se validan con el
-        formulario del paso 20.
-      </Pendiente>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div>
+          <label htmlFor="nombre-equipo">Nombre del equipo</label>
+          <input
+            id="nombre-equipo"
+            type="text"
+            placeholder="Ej. Equipo norte"
+            aria-invalid={Boolean(errors.nombre)}
+            {...register("nombre")}
+          />
+          {errors.nombre && (
+            <p role="alert">{errors.nombre.message}</p>
+          )}
+        </div>
 
-      <form onSubmit={manejarGuardar}>
-        <label htmlFor="nombre-equipo">Nombre del equipo</label>
-        <input
-          id="nombre-equipo"
-          type="text"
-          value={nombreEquipo}
-          onChange={(e) => setNombreEquipo(e.target.value)}
-          placeholder="Ej. Escuadrón Nexo"
-        />
+        <fieldset>
+          <legend>Integrantes ({fields.length} / 4)</legend>
+          {fields.map((campo, indice) => {
+            const errorCampo = errors.integrantes?.[indice]?.heroeId;
+            return (
+              <div key={campo.id}>
+                <label htmlFor={`integrante-${indice}`}>
+                  Integrante #{indice + 1} (ID)
+                </label>
+                <input
+                  id={`integrante-${indice}`}
+                  type="number"
+                  min={1}
+                  aria-invalid={Boolean(errorCampo)}
+                  {...register(`integrantes.${indice}.heroeId`, {
+                    valueAsNumber: true,
+                  })}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idActual = integrantesActuales[indice]?.heroeId;
+                    remove(indice);
+                    if (typeof idActual === "number" && ids.includes(idActual)) {
+                      despachar({ tipo: "retirar", id: idActual });
+                    }
+                  }}
+                >
+                  Retirar
+                </button>
+                {errorCampo && <p role="alert">{errorCampo.message}</p>}
+              </div>
+            );
+          })}
+
+          {fields.length < 4 && (
+            <button
+              type="button"
+              onClick={() => append({ heroeId: 1 })}
+            >
+              Añadir integrante
+            </button>
+          )}
+
+          {errors.integrantes?.message && (
+            <p role="alert">{errors.integrantes.message}</p>
+          )}
+          {errors.integrantes?.root?.message && (
+            <p role="alert">{errors.integrantes.root.message}</p>
+          )}
+        </fieldset>
 
         {!sesion ? (
           <p>
             Sesión inactiva. <Link href="/ingresar">Ingresar</Link>
           </p>
         ) : (
-          <button type="submit" disabled={guardando}>
-            {guardando ? "Guardando…" : "Guardar equipo"}
+          <button
+            type="submit"
+            className="boton-primario"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Guardando…" : "Guardar equipo"}
           </button>
         )}
 
         {mensajeEstado && <p role="status">{mensajeEstado}</p>}
-        {errorGuardar && (
-          <p role="alert">
-            {errorGuardar}{" "}
-            <button type="button" onClick={() => setErrorGuardar("")}>
-              Reintentar
-            </button>
-          </p>
-        )}
+        {errorServidor && <p role="alert">{errorServidor}</p>}
       </form>
 
-      <Pendiente pasos={[18, 21, 22]} titulo="Asignar a misión">
-        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a
-        la misión con asignarEquipo por GraphQL (paso 22) o con crearAsignacion.
+      <Pendiente pasos={[21, 22]} titulo="Validación type-safe y GraphQL">
+        Valida la respuesta con interpretarEquipo (paso 21) y consulta/asigna
+        por GraphQL (paso 22).
       </Pendiente>
     </aside>
   );
