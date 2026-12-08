@@ -7,12 +7,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo, crearAsignacion } from "../lib/operaciones";
+import { crearEquipo } from "../lib/operaciones";
+import { asignarEquipo } from "../lib/consultas";
 import { equipoSchema } from "../lib/formulario";
 import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { Pendiente } from "./Pendiente";
 
 type Props = {
   misionId: number;
@@ -62,6 +62,8 @@ export function PanelEquipo({
   const [mensajeEstado, setMensajeEstado] = useState("");
   const [errorServidor, setErrorServidor] = useState("");
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
+  const [asignando, setAsignando] = useState(false);
+  const [errorAsignacion, setErrorAsignacion] = useState("");
 
   const {
     register,
@@ -103,9 +105,31 @@ export function PanelEquipo({
   const faltaPotencia =
     typeof objetivoMision === "number" && resumen.potencia < objetivoMision;
 
+  async function ejecutarAsignacion(equipoId: number) {
+    if (!sesion?.token) return;
+    setAsignando(true);
+    setErrorAsignacion("");
+    try {
+      await asignarEquipo(sesion.token, { equipoId, misionId });
+      setMensajeEstado("Equipo guardado");
+    } catch (err) {
+      const errorHttp = err as ErrorConEstado;
+      if (errorHttp?.status === 401) {
+        limpiarSesion();
+        return;
+      }
+      setErrorAsignacion(
+        errorHttp?.message || "No se pudo asignar el equipo por GraphQL."
+      );
+    } finally {
+      setAsignando(false);
+    }
+  }
+
   async function onSubmit(valores: ValoresFormularioEquipo) {
     setMensajeEstado("");
     setErrorServidor("");
+    setErrorAsignacion("");
     setEquipoCreado(null);
 
     if (!sesion?.token) {
@@ -168,13 +192,7 @@ export function PanelEquipo({
 
       const equipoValido = interpretado.equipo;
       setEquipoCreado(equipoValido);
-
-      await crearAsignacion(sesion.token, {
-        equipoId: equipoValido.id,
-        misionId,
-      });
-
-      setMensajeEstado("Equipo guardado");
+      await ejecutarAsignacion(equipoValido.id);
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       if (errorHttp?.status === 401) {
@@ -284,9 +302,9 @@ export function PanelEquipo({
           <button
             type="submit"
             className="boton-primario"
-            disabled={isSubmitting}
+            disabled={isSubmitting || asignando}
           >
-            {isSubmitting ? "Guardando…" : "Guardar equipo"}
+            {isSubmitting || asignando ? "Guardando…" : "Guardar equipo"}
           </button>
         )}
 
@@ -294,16 +312,36 @@ export function PanelEquipo({
         {errorServidor && <p role="alert">{errorServidor}</p>}
 
         {equipoCreado && (
-          <p>
-            Confirmado #{equipoCreado.id}: {equipoCreado.nombre} (coste{" "}
-            {equipoCreado.coste}, potencia {equipoCreado.potencia})
-          </p>
+          <div>
+            <p>
+              Confirmado #{equipoCreado.id}: {equipoCreado.nombre} (coste{" "}
+              {equipoCreado.coste}, potencia {equipoCreado.potencia})
+            </p>
+            <button
+              type="button"
+              disabled={asignando}
+              onClick={() => ejecutarAsignacion(equipoCreado.id)}
+            >
+              {asignando ? "Asignando…" : "Asignar"}
+            </button>
+          </div>
+        )}
+
+        {errorAsignacion && (
+          <div role="alert">
+            <p>{errorAsignacion}</p>
+            {equipoCreado && (
+              <button
+                type="button"
+                disabled={asignando}
+                onClick={() => ejecutarAsignacion(equipoCreado.id)}
+              >
+                Reintentar
+              </button>
+            )}
+          </div>
         )}
       </form>
-
-      <Pendiente pasos={[22]} titulo="Briefing y asignación por GraphQL">
-        Consulta la misión y asigna el equipo usando GraphQL (paso 22).
-      </Pendiente>
     </aside>
   );
 }
