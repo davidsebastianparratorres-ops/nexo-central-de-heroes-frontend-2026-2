@@ -9,6 +9,7 @@ import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo, crearAsignacion } from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
+import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { Pendiente } from "./Pendiente";
@@ -60,6 +61,7 @@ export function PanelEquipo({
 
   const [mensajeEstado, setMensajeEstado] = useState("");
   const [errorServidor, setErrorServidor] = useState("");
+  const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
 
   const {
     register,
@@ -81,7 +83,6 @@ export function PanelEquipo({
     name: "integrantes",
   });
 
-  // Sincroniza los campos dinámicos cuando se reclutan héroes desde las tarjetas
   useEffect(() => {
     replace(ids.map((heroeId) => ({ heroeId })));
   }, [ids, replace]);
@@ -105,6 +106,7 @@ export function PanelEquipo({
   async function onSubmit(valores: ValoresFormularioEquipo) {
     setMensajeEstado("");
     setErrorServidor("");
+    setEquipoCreado(null);
 
     if (!sesion?.token) {
       setErrorServidor("Debes iniciar sesión para guardar un equipo.");
@@ -143,16 +145,34 @@ export function PanelEquipo({
     }
 
     try {
-      const creado = (await crearEquipo(sesion.token, validacion.data)) as {
-        id?: number;
-      };
+      const respuestaApi: unknown = await crearEquipo(
+        sesion.token,
+        validacion.data
+      );
 
-      if (typeof creado?.id === "number") {
-        await crearAsignacion(sesion.token, {
-          equipoId: creado.id,
-          misionId,
-        });
+      const candidato =
+        typeof respuestaApi === "object" &&
+        respuestaApi !== null &&
+        "equipo" in respuestaApi
+          ? respuestaApi.equipo
+          : respuestaApi;
+
+      const interpretado = interpretarEquipo(candidato);
+
+      if (!interpretado.ok) {
+        setErrorServidor(
+          `Error de formato en la respuesta del servidor: ${interpretado.error}`
+        );
+        return;
       }
+
+      const equipoValido = interpretado.equipo;
+      setEquipoCreado(equipoValido);
+
+      await crearAsignacion(sesion.token, {
+        equipoId: equipoValido.id,
+        misionId,
+      });
 
       setMensajeEstado("Equipo guardado");
     } catch (err) {
@@ -204,9 +224,7 @@ export function PanelEquipo({
             aria-invalid={Boolean(errors.nombre)}
             {...register("nombre")}
           />
-          {errors.nombre && (
-            <p role="alert">{errors.nombre.message}</p>
-          )}
+          {errors.nombre && <p role="alert">{errors.nombre.message}</p>}
         </div>
 
         <fieldset>
@@ -245,10 +263,7 @@ export function PanelEquipo({
           })}
 
           {fields.length < 4 && (
-            <button
-              type="button"
-              onClick={() => append({ heroeId: 1 })}
-            >
+            <button type="button" onClick={() => append({ heroeId: 1 })}>
               Añadir integrante
             </button>
           )}
@@ -277,11 +292,17 @@ export function PanelEquipo({
 
         {mensajeEstado && <p role="status">{mensajeEstado}</p>}
         {errorServidor && <p role="alert">{errorServidor}</p>}
+
+        {equipoCreado && (
+          <p>
+            Confirmado #{equipoCreado.id}: {equipoCreado.nombre} (coste{" "}
+            {equipoCreado.coste}, potencia {equipoCreado.potencia})
+          </p>
+        )}
       </form>
 
-      <Pendiente pasos={[21, 22]} titulo="Validación type-safe y GraphQL">
-        Valida la respuesta con interpretarEquipo (paso 21) y consulta/asigna
-        por GraphQL (paso 22).
+      <Pendiente pasos={[22]} titulo="Briefing y asignación por GraphQL">
+        Consulta la misión y asigna el equipo usando GraphQL (paso 22).
       </Pendiente>
     </aside>
   );
