@@ -163,12 +163,12 @@ Prueba o captura: `tests/e2e/presupuesto.test.ts` ejecutado con `npm test` (vali
 Qué aprendí: A modelar estado reactivo granular fuera de React con `signal` y valores derivados con `computed` (`@preact/signals-core`), evitando efectos secundarios de sincronización (`useEffect`). Mientras que **Signals** conviene para estado compartido que cambia con alta frecuencia y valores derivados (ya que actualiza únicamente los componentes suscritos sin envolver la app en proveedores), **React `useState` / `Context`** resulta más adecuado para estado local de interfaz o datos de sesión poco frecuentes integrados en el ciclo de vida estándar de Next.js.
 Pendiente: Implementar el módulo de cálculo pesado en WebAssembly (`wasm/`, paso 24) y optimizar el rendimiento de la aplicación principal (paso 25).
 
-## Módulo 6 · WebAssembly
+## Módulo 4 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `wasm/potencia.wat` (`media`), binario compilado `labs/vite/public/potencia.wasm`, y cargador `labs/vite/src/potenciaWasm.ts` (`cargarMediaWasm`, `calcularPotenciaEquipo`, `calcularPotenciaJs`), integrado en `labs/vite/src/App.tsx`.
+Prueba o captura: `tests/e2e/potenciaWasm.test.ts` ejecutado con `npm test` (validando ejecución del binario compilado, paridad exacta entre WASM y JS redondeando tras sumar las medias y activación de `js-fallback` ante fallo HTTP 404), junto con `npm run typecheck`, `npm run build` en `labs/vite` y comprobación visual en el laboratorio.
+Qué aprendí: A escribir una función aritmética en formato texto WebAssembly (`.wat`), compilarla a `.wasm` con `wabt`, instanciarla en el navegador con `WebAssembly.instantiateStreaming` y mantener paridad numérica y resiliencia mediante un fallback en JavaScript cuando el binario no está disponible.
+Pendiente: Aplicar optimizaciones de rendimiento en la aplicación principal (paso 25).
 
 ## Módulo 6 · Performance web
 
