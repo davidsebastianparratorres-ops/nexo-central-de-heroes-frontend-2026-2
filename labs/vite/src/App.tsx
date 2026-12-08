@@ -1,8 +1,8 @@
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useReducer, useState } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { useCatalogo } from "./useCatalogo";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
@@ -18,10 +18,17 @@ export function App() {
     `${baseUrl}/catalogo`,
   );
 
+  const parametrosIniciales = new URLSearchParams(window.location.search);
+  const [busqueda, setBusqueda] = useState(
+    () => parametrosIniciales.get("nombre") ?? "",
+  );
+  const [rolFiltro, setRolFiltro] = useState(
+    () => parametrosIniciales.get("rol") ?? "",
+  );
+
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
     null,
   );
-  const [busqueda, setBusqueda] = useState("");
   const [detalleMision, setDetalleMision] = useState<string | null>(null);
 
   const [ids, dispatch] = useReducer(equipoReducer, []);
@@ -32,7 +39,19 @@ export function App() {
     dispatch({ tipo: "añadir", id: heroe.id });
   };
 
-  const visibles = !cargando && !error ? filtrarHeroes(heroes, busqueda) : [];
+  const rolesDisponibles = Array.from(
+    new Set(heroes.map((heroe) => heroe.rol).filter(Boolean)),
+  );
+
+  const visibles =
+    !cargando && !error
+      ? filtrarHeroes(heroes, busqueda).filter((heroe) =>
+          rolFiltro ? heroe.rol === rolFiltro : true,
+        )
+      : [];
+
+  const consulta = serializarFiltros(busqueda, rolFiltro);
+  const enlace = `${window.location.pathname}?${consulta}`;
   const resumen = resumirEquipo(visibles);
 
   const etiqueta = etiquetaMision({
@@ -118,7 +137,7 @@ export function App() {
           type="button"
           onClick={() => {
             if (heroeSeleccionado) {
-              dispatch({ tipo: "añadir", id: heroeSeleccionado.id })
+              dispatch({ tipo: "añadir", id: heroeSeleccionado.id });
             }
           }}
         >
@@ -156,6 +175,21 @@ export function App() {
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Ej. BRUMA"
               />
+              <label htmlFor="filtrar-rol">Rol</label>
+              <select
+                id="filtrar-rol"
+                value={rolFiltro}
+                onChange={(e) => setRolFiltro(e.target.value)}
+              >
+                <option value="">Todos los roles</option>
+                {rolesDisponibles.map((rol) => (
+                  <option key={rol} value={rol}>
+                    {rol}
+                  </option>
+                ))}
+              </select>
+
+              <a href={enlace}>Compartir filtros</a>
               <h2>{visibles.length} héroes disponibles</h2>
               <div className="catalogo">
                 {visibles.map((heroe) => (
