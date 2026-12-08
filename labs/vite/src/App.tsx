@@ -2,6 +2,7 @@ import {
   validarCatalogo,
   type EstadoCarga,
 } from "../../../packages/dominio/estado";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
@@ -18,8 +19,10 @@ export function App() {
     null,
   );
   const [busqueda, setBusqueda] = useState("");
-  const [equipo, setEquipo] = useState<Heroe[]>([])
-  const onReclutar = (heroe: Heroe) => setEquipo((actual) => reclutar(actual, heroe));
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [detalleMision, setDetalleMision] = useState<string | null>(null);
+  const onReclutar = (heroe: Heroe) =>
+    setEquipo((actual) => reclutar(actual, heroe));
   useEffect(() => {
     const controller = new AbortController();
     setEstadoCarga({ estado: "cargando" });
@@ -59,8 +62,36 @@ export function App() {
       : [];
 
   const resumen = resumirEquipo(estadoCarga.estado === "listo" ? visibles : []);
+  const etiqueta = etiquetaMision({
+    nombre: "Apagón en el puerto",
+    presupuesto: 0,
+  });
+  const abrirDetalleMision = async () => {
+    try {
+      const modulo = await import("../../../packages/dominio/etiqueta");
+      const info = modulo.etiquetaMision({
+        nombre: etiqueta.nombre,
+        presupuesto: etiqueta.presupuesto,
+      });
+      setDetalleMision(
+        `Detalle cargado: ${info.nombre} · Presupuesto: ${info.presupuesto}`,
+      );
+    } catch {
+      setDetalleMision("No fue posible cargar el detalle de la misión.");
+    }
+  };
   return (
     <main>
+      <section aria-label="Encabezado de misión">
+        <p>
+          Misión: <strong>{etiqueta.nombre}</strong> · Presupuesto:{" "}
+          <strong>{etiqueta.presupuesto}</strong>
+        </p>
+        <button type="button" onClick={abrirDetalleMision}>
+          Abrir detalle de misión
+        </button>
+        {detalleMision && <p role="status">{detalleMision}</p>}
+      </section>
       <p>
         {resumen.coste} créditos · {resumen.potencia} de potencia
         {resumen.roles.length > 0
