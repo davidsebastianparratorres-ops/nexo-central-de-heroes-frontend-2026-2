@@ -1,30 +1,50 @@
-import { EnlaceHeroe } from "../../components/EnlaceHeroe";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
 import { Pendiente } from "../../components/Pendiente";
 
-const HEROES_ACCESO_RAPIDO = [
-  { id: 1, nombre: "Atlas" },
-  { id: 73, nombre: "Órbita" },
-];
+export const dynamic = "force-dynamic";
 
-// Catálogo completo. Componente de servidor: carga los datos y pasa los héroes a un
-// componente cliente que filtra.
-export default function Catalogo() {
+type HeroeCatalogo = {
+  id: number | string;
+  nombre: string;
+  rol?: string;
+};
+
+type RespuestaCatalogo =
+  | HeroeCatalogo[]
+  | {
+      heroes?: HeroeCatalogo[];
+      results?: HeroeCatalogo[];
+    };
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ??
+  "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+
+function extraerHeroes(datos: RespuestaCatalogo): HeroeCatalogo[] {
+  if (Array.isArray(datos)) {
+    return datos;
+  }
+  if (Array.isArray(datos.heroes)) {
+    return datos.heroes;
+  }
+  if (Array.isArray(datos.results)) {
+    return datos.results;
+  }
+  return [];
+}
+
+// Catálogo SSR: carga en el servidor con cache: "no-store" y pasa los héroes al cliente.
+export default async function Catalogo() {
+  const datos = (await cargarCatalogoServidor(API_BASE)) as RespuestaCatalogo;
+  const heroes = extraerHeroes(datos);
+
   return (
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
+      <p>{heroes.length} héroes cargados desde el servidor</p>
       <FiltrosCatalogo />
-      <section aria-label="Acceso rápido a fichas de héroes">
-        <h2>Acceso rápido a detalle</h2>
-        <ul>
-          {HEROES_ACCESO_RAPIDO.map((heroe) => (
-            <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} />
-            </li>
-          ))}
-        </ul>
-      </section>
       <Pendiente pasos={[16, 17, 25]} titulo="Lista de héroes">
         Carga los 18 héroes (cargarCatalogoServidor o recorriendo las páginas
         con obtenerHeroes) y dibuja{" "}
