@@ -10,12 +10,7 @@ import {
   eliminarEquipo,
   eliminarAsignacion,
 } from "../../lib/operaciones";
-
-type EquipoGuardado = {
-  id: number;
-  nombre: string;
-  integrantes?: number[];
-};
+import { interpretarEquipo, type Equipo } from "../../lib/respuestaEquipo";
 
 type AsignacionGuardada = {
   id: number;
@@ -29,7 +24,7 @@ type ErrorConEstado = Error & { status?: number };
 
 export default function MisEquipos() {
   const { sesion, limpiarSesion } = useSesion();
-  const [equipos, setEquipos] = useState<EquipoGuardado[]>([]);
+  const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [asignaciones, setAsignaciones] = useState<AsignacionGuardada[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -47,7 +42,24 @@ export default function MisEquipos() {
         listarEquipos(sesion.token),
         listarAsignaciones(sesion.token),
       ]);
-      setEquipos(Array.isArray(listaEq) ? (listaEq as EquipoGuardado[]) : []);
+      const equiposValidos: Equipo[] = [];
+      let huboFormatoInvalido = false;
+
+      if (Array.isArray(listaEq)) {
+        for (const item of listaEq) {
+          const interpretado = interpretarEquipo(item);
+          if (interpretado.ok) {
+            equiposValidos.push(interpretado.equipo);
+          } else {
+            huboFormatoInvalido = true;
+          }
+        }
+      }
+
+      setEquipos(equiposValidos);
+      if (huboFormatoInvalido) {
+        setError("Algunos equipos recibidos tienen formato inválido.");
+      }
       setAsignaciones(
         Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : [],
       );
