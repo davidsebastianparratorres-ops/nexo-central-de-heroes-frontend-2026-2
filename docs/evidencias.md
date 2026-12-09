@@ -244,3 +244,10 @@ Archivo y símbolo: `packages/estilos/escalas.css` (`:root` con tokens tipográf
 Prueba o captura: 3 grupos de casos superados en el editor del taller verificando conversiones `px / 16` a `rem`, títulos fluidos con `clamp()`, radios en `px` y duraciones en `ms` con `cubic-bezier(0.22, 1, 0.36, 1)`.
 Qué aprendí: A expresar tipografía, márgenes y espaciados en `rem` (y `em` para interletrado) para que toda la interfaz escale de forma proporcional cuando el usuario cambia el tamaño base de fuente del navegador, combinando `clamp()` para títulos fluidos sin media queries innecesarias.
 Pendiente: Definir los estilos base globales y estados de foco accesible en `packages/estilos/base.css` (paso 33).
+
+## Sistema de diseño · Estilos base globales
+
+Archivo y símbolo: `packages/estilos/base.css` (`body`, `h1`, `h2`, `h3`, `:focus-visible`, `.kicker`, `.boton-primario`, `.boton-primario:hover`, `.superficie`, `@media (prefers-reduced-motion: reduce)`) e integración en `labs/vite/src/main.tsx`, `labs/vite/src/style.css` y `labs/vite/src/App.tsx`.
+Prueba o captura: 3 grupos de casos superados en el editor del taller verificando el uso exclusivo de `var(--...)` sin colores ni tamaños escritos a mano, importación ordenada (`primitivos` → `escalas` → `semanticos` → `base`) y comprobación visual en `labs/vite` junto con `npm run build`.
+Qué aprendí: A aplicar tokens semánticos y escalas sobre etiquetas globales y utilidades reutilizables (`.kicker`, `.boton-primario`, `.superficie`), garantizar un anillo de foco accesible con `:focus-visible` y desactivar animaciones y transiciones cuando el sistema tiene activo `prefers-reduced-motion: reduce`.
+Pendiente: Verificar el contraste WCAG AA de las parejas de colores de la paleta de NEXO (paso 34).
