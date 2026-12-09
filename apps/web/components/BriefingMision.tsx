@@ -23,8 +23,12 @@ export function BriefingMision({ misionId }: Props) {
 
   useEffect(() => {
     let cancelado = false;
-    setCargando(true);
-    setError("");
+    Promise.resolve().then(() => {
+      if (!cancelado) {
+        setCargando(true);
+        setError("");
+      }
+    });
 
     consultarMision(misionId)
       .then((datos) => {

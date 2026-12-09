@@ -32,8 +32,12 @@ export function ListaCatalogo({
 
   useEffect(() => {
     let cancelado = false;
-    setCargando(true);
-    setError("");
+    Promise.resolve().then(() => {
+      if (!cancelado) {
+        setCargando(true);
+        setError("");
+      }
+    });
 
     obtenerHeroes(pagina)
       .then((datos: RespuestaPagina) => {

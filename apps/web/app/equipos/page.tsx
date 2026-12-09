@@ -80,10 +80,12 @@ export default function MisEquipos() {
     } finally {
       setCargando(false);
     }
-  }, [sesion?.token, limpiarSesion]);
+  }, [sesion, limpiarSesion]);
 
   useEffect(() => {
-    cargarDatos();
+    Promise.resolve().then(() => {
+      cargarDatos();
+    });
   }, [cargarDatos]);
 
   async function manejarGuardarEdicion(evento: FormEvent) {
