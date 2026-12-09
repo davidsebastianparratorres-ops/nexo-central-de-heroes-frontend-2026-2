@@ -5,7 +5,7 @@ describe("presupuesto.ts (Paso 23 · Signals)", () => {
   it("calcula disponible.value tras añadir y retirar elementos", () => {
     const { disponible, añadir, retirar } = crearPresupuesto(100);
 
-    expect(disponible.value).toBe(999);
+    expect(disponible.value).toBe(100);
 
     añadir(25);
     expect(disponible.value).toBe(75);
