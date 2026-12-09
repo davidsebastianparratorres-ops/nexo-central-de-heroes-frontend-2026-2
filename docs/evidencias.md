@@ -224,3 +224,10 @@ Prueba o captura:
 
 Qué aprendí: A auditar la completitud de una entrega técnica mediante validación automatizada de evidencias, redactar documentación ejecutable desde cero en `README.md` y mantener trazabilidad entre commits, pull requests, incidencias resueltas y pruebas automatizadas.
 Pendiente: Definir la paleta de tokens primitivos del sistema de diseño en `packages/estilos/tokens.css` (paso 30).
+
+## Sistema de diseño · Tokens primitivos: la paleta de NEXO
+
+Archivo y símbolo: `packages/estilos/primitivos.css` (`:root`, 18 tokens de color desde `--nexo-tinta-950` hasta `--nexo-coral-200` y 2 familias tipográficas `--nexo-fuente-texto` y `--nexo-fuente-titulo`).
+Prueba o captura: Pruebas superadas en el editor del taller verificando los 20 valores exactos en `:root`, archivo guardado en `packages/estilos/primitivos.css` e inspección en DevTools sobre la referencia NEXO confirmando que el botón primario usa `#c9ee85` (`--nexo-lima-300`).
+Qué aprendí: A separar los valores en bruto de la identidad visual (paleta de color y tipografías con respaldo) en una capa de tokens primitivos agnóstica al uso, evitando que los componentes dependan directamente de códigos hexadecimales dispersos.
+Pendiente: Mapear los tokens semánticos y el tema de formación en `packages/estilos/semanticos.css` (paso 31).
