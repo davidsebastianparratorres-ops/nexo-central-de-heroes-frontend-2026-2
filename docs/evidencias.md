@@ -272,3 +272,33 @@ Archivo y símbolo: `apps/web/components/TarjetaHeroe.module.css` (`.tarjeta`, `
 Prueba o captura: `docs/capturas/paso-36-referencia.png` (comparativa visual junto a la referencia en campaña y formación), `grep -rnE "#[0-9a-fA-F]{3,8}" components --include=*.module.css` sin colores hexadecimales a mano y `npm run build` en verde.
 Qué aprendí: A encapsular los estilos de cada componente en CSS Modules apoyándome exclusivamente en tokens semánticos, tipográficos y de espaciado, logrando estados interactivos, soporte para `prefers-reduced-motion` y cambio automático de tema (campaña lima vs formación dorada) sin duplicar reglas CSS.
 Pendiente: Completar la revisión final de flujos funcionales (E2E con Playwright), vista de coordinación y despliegue en Vercel.
+
+## Prueba de Recorrido E2E con Playwright (Producción)
+
+Se ejecutó la prueba de recorrido completa (`tests/e2e/recorrido.spec.ts`) contra el despliegue público en Vercel (`https://web-d7-802c.vercel.app`) y la API docente v2 real, validando el flujo integral de usuario de punta a punta:
+
+- **Entorno probado:** `https://web-d7-802c.vercel.app` (navegador Chromium).
+- **Comando ejecutado (credenciales omitidas por seguridad):**
+  ```bash
+  NEXO_URL=[https://web-d7-802c.vercel.app](https://web-d7-802c.vercel.app) NEXO_ALIAS=operador_nexo_2026 NEXO_CLAVE=*** npx playwright test tests/e2e/recorrido.spec.ts
+Resultado:
+
+Plaintext
+Running 1 test using 1 worker
+
+  ✓  1 …orrido.spec.ts:44:1 › flujo completo: crear, recuperar, editar y eliminar un equipo (18.4s)
+
+  1 passed (20.7s)
+Flujo verificado:
+
+Inicio de sesión con cuenta operadora (POST /auth/login) y persistencia de sesión entre navegaciones.
+
+Reclutamiento de héroes desde /formacion/1 y validación de reglas de equipo.
+
+Creación del equipo (POST /equipos) sin asignación automática y confirmación accesible (role="status").
+
+Recarga completa de la aplicación y recuperación de equipos desde /equipos (GET /equipos).
+
+Edición del nombre del equipo (PUT /equipos/:id).
+
+Eliminación limpia del equipo (DELETE /equipos/:id → 204 No Content) y cierre de sesión.
