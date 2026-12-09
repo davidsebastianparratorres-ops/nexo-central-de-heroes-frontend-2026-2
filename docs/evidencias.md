@@ -266,3 +266,9 @@ Prueba o captura: Pruebas superadas en el editor del taller verificando el orden
 Qué aprendí: A compartir una única capa de tokens CSS entre el laboratorio Vite (`labs/vite`) y la aplicación principal en Next.js (`apps/web`), enlazando fuentes optimizadas con `next/font/google` mediante variables CSS en `<html>` sin duplicar valores de color ni tipografía.
 Pendiente: Refactorizar los componentes de `apps/web/components/` para que consuman exclusivamente tokens semánticos y de escala sin colores ni medidas escritas a mano (paso 36).
 
+## Sistema de diseño · Componentes que solo usan tokens
+
+Archivo y símbolo: `apps/web/components/TarjetaHeroe.module.css` (`.tarjeta`, `.tarjeta:hover`, `.seleccionada`, `.cuerpo`, `.rol`, `.nombre`, `@media (prefers-reduced-motion: reduce)`), `apps/web/components/TarjetaHeroe.tsx` y módulos CSS de `apps/web/components/`.
+Prueba o captura: `docs/capturas/paso-36-referencia.png` (comparativa visual junto a la referencia en campaña y formación), `grep -rnE "#[0-9a-fA-F]{3,8}" components --include=*.module.css` sin colores hexadecimales a mano y `npm run build` en verde.
+Qué aprendí: A encapsular los estilos de cada componente en CSS Modules apoyándome exclusivamente en tokens semánticos, tipográficos y de espaciado, logrando estados interactivos, soporte para `prefers-reduced-motion` y cambio automático de tema (campaña lima vs formación dorada) sin duplicar reglas CSS.
+Pendiente: Completar la revisión final de flujos funcionales (E2E con Playwright), vista de coordinación y despliegue en Vercel.
