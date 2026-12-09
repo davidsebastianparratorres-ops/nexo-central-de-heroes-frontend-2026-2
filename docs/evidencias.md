@@ -231,3 +231,9 @@ Archivo y símbolo: `packages/estilos/primitivos.css` (`:root`, 18 tokens de col
 Prueba o captura: Pruebas superadas en el editor del taller verificando los 20 valores exactos en `:root`, archivo guardado en `packages/estilos/primitivos.css` e inspección en DevTools sobre la referencia NEXO confirmando que el botón primario usa `#c9ee85` (`--nexo-lima-300`).
 Qué aprendí: A separar los valores en bruto de la identidad visual (paleta de color y tipografías con respaldo) en una capa de tokens primitivos agnóstica al uso, evitando que los componentes dependan directamente de códigos hexadecimales dispersos.
 Pendiente: Mapear los tokens semánticos y el tema de formación en `packages/estilos/semanticos.css` (paso 31).
+## Módulo 4 · Componentes UI modernos
+
+Archivo y símbolo: `labs/vite/src/App.tsx`, componentes UI en `apps/web/components/` y tokens semánticos en `packages/estilos/semanticos.css` (`:root`, `.tema-formacion`).
+Prueba o captura: Pruebas superadas en el taller, verificación visual comprobando composición mediante `props`, estados vacíos/carga/error y etiquetas ARIA accesibles, y comprobación de `packages/estilos/semanticos.css` mapeando los 18 tokens de rol hacia `primitivos.css`.
+Qué aprendí: A diseñar componentes desacoplados con interfaces de `props` explícitas y etiquetas ARIA accesibles. Además, separar los tokens primitivos (`--nexo-*`, valores en bruto) de los tokens semánticos (`--color-acento`, `--color-acento-hover`, `--color-foco`) desacopla los componentes de una paleta fija: los botones, bordes y anillos de foco referencian siempre el token semántico de intención, de modo que basta con añadir la clase `.tema-formacion` en un contenedor para redefinir solo esos 3 tokens hacia `--nexo-oro-300` y `--nexo-oro-200` por cascada CSS, sin duplicar reglas ni crear variantes paralelas de cada componente.
+Pendiente: Configurar herramientas de linting, formateo y calidad de código en el repositorio (paso 13).
