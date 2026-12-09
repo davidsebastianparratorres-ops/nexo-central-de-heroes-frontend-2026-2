@@ -236,9 +236,7 @@ export default function Ingresar() {
                   <button
                     type="button"
                     className={styles.controlVisibilidad}
-                    aria-label={
-                      mostrarClave ? "Ocultar contraseña" : "Mostrar contraseña"
-                    }
+                    aria-label="Alternar visibilidad"
                     aria-pressed={mostrarClave}
                     onClick={() => setMostrarClave((mostrar) => !mostrar)}
                     disabled={enviando}
