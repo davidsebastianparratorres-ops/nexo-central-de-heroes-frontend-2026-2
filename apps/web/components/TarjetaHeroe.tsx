@@ -76,22 +76,22 @@ export function TarjetaHeroe({
           }}
         >
           {arte && spriteUrl && (
-          <div
-            className={styles.spriteCuerpo}
-            aria-hidden="true"
-            style={{
-              backgroundImage: `url(${spriteUrl})`,
-              backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-              backgroundPosition: calcularPosicionSprite(arte),
-            }}
-          />
+            <div
+              className={styles.spriteCuerpo}
+              aria-hidden="true"
+              style={{
+                backgroundImage: `url(${spriteUrl})`,
+                backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+                backgroundPosition: calcularPosicionSprite(arte),
+              }}
+            />
           )}
         </button>
         <div className={styles.veloArte} aria-hidden="true" />
 
         <div className={styles.barraSuperiorArte}>
           <span className={styles.insigniaRol}>{heroe.rol}</span>
-          {activo && <span className={styles.insigniaEstado}>En equipo</span>}
+          {activo && <span className={styles.estadoEquipo}>En equipo</span>}
         </div>
 
         <Link

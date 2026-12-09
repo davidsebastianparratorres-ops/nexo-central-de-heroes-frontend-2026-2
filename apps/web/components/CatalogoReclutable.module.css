@@ -13,9 +13,10 @@
 }
 
 .titulo {
-  margin: var(--espacio-1) 0 0;
+  margin: var(--espacio-2) 0 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-titulo);
+  font-weight: 500;
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
@@ -86,7 +87,7 @@
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--espacio-9) * 3.1), 1fr));
-  gap: var(--espacio-5);
+  gap: var(--espacio-4);
 }
 
 @media (prefers-reduced-motion: reduce) {

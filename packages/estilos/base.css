@@ -3,6 +3,11 @@
   box-sizing: border-box;
 }
 
+html[data-modal-abierto] {
+  overflow: hidden;
+}
+
+
 body {
   margin: 0;
   background: var(--color-fondo);

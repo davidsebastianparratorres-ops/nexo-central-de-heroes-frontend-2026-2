@@ -24,16 +24,19 @@
   border-color: var(--color-acento);
 }
 
-/* --- ZONA VISUAL SUPERIOR (SPRITE CUERPO COMPLETO) --- */
+/* --- ZONA VISUAL SUPERIOR --- */
 .zonaArte {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: calc(var(--espacio-9) * 3.8);
-  padding: var(--espacio-4);
-  background: var(--color-fondo-profundo);
-  border-bottom: 1px solid var(--color-borde);
+  padding: var(--espacio-3);
+  background: linear-gradient(
+    180deg,
+    var(--color-superficie-elevada) 0%,
+    var(--color-fondo-profundo) 100%
+  );
   overflow: hidden;
 }
 
@@ -42,7 +45,7 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    transparent 45%,
+    transparent 55%,
     var(--color-fondo-profundo) 100%
   );
   pointer-events: none;
@@ -90,31 +93,16 @@
   display: inline-flex;
   align-items: center;
   padding: var(--espacio-1) var(--espacio-3);
-  background: var(--color-superficie);
-  border: 1px solid var(--color-borde-fuerte);
+  background: var(--color-velo-etiqueta);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radio-sm);
   font-size: var(--texto-xs);
   font-weight: 500;
-  color: var(--color-texto-suave);
+  color: var(--color-texto);
 }
 
-.tarjeta[data-seleccionada="true"] .insigniaRol {
-  border-color: var(--color-acento);
-  color: var(--color-acento);
-}
-
-.insigniaEstado {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--espacio-1) var(--espacio-3);
-  background: var(--color-acento);
-  border-radius: var(--radio-pildora);
-  font-size: var(--texto-xs);
-  font-weight: 700;
-  color: var(--color-sobre-acento);
-}
-
-.enlaceExpediente {
+.enlaceExpediente,
+.estadoEquipo {
   position: relative;
   z-index: 2;
   align-self: flex-start;
@@ -123,27 +111,34 @@
   gap: var(--espacio-1);
   font-size: var(--texto-xs);
   font-weight: 500;
-  color: var(--color-texto-suave);
+}
+
+.enlaceExpediente {
+  color: var(--color-acento);
   text-decoration: none;
   transition: color var(--duracion-rapida) var(--curva-nexo);
 }
 
 .enlaceExpediente:hover {
+  color: var(--color-acento-hover);
+}
+
+.estadoEquipo {
   color: var(--color-acento);
 }
 
-/* --- CUERPO DE DATOS Y ESTADÍSTICAS --- */
+/* --- CUERPO --- */
 .cuerpo {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
-  padding: var(--espacio-4) var(--espacio-5) var(--espacio-5);
+  padding: var(--espacio-4);
 }
 
 .cabeceraDatos {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--espacio-3);
 }
 
@@ -157,7 +152,7 @@
 .poder {
   margin: 0;
   font-size: var(--texto-xs);
-  color: var(--color-texto-tenue);
+  color: var(--color-texto-suave);
 }
 
 .nombre {
@@ -199,17 +194,17 @@
 .valorCoste {
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   color: var(--color-texto);
 }
 
 .unidadCoste {
   font-size: var(--texto-xs);
-  color: var(--color-texto-tenue);
+  color: var(--color-acento-suave);
 }
 
-/* --- BARRAS DE ATRIBUTOS --- */
+/* --- ATRIBUTOS --- */
 .listaAtributos {
   list-style: none;
   margin: 0;
@@ -233,7 +228,7 @@
 }
 
 .nombreAtributo {
-  color: var(--color-texto-suave);
+  color: var(--color-acento-suave);
 }
 
 .valorAtributo {
@@ -256,28 +251,20 @@
 }
 
 .barraAtributo::-webkit-progress-value {
-  background: var(--color-texto-suave);
+  background: var(--color-texto-tenue);
   border-radius: var(--radio-pildora);
 }
 
 .barraAtributo::-moz-progress-bar {
-  background: var(--color-texto-suave);
+  background: var(--color-texto-tenue);
   border-radius: var(--radio-pildora);
 }
 
-.tarjeta[data-seleccionada="true"] .barraAtributo::-webkit-progress-value {
-  background: var(--color-acento);
-}
-
-.tarjeta[data-seleccionada="true"] .barraAtributo::-moz-progress-bar {
-  background: var(--color-acento);
-}
-
-/* --- ACCIÓN INFERIOR --- */
+/* --- ACCIÓN --- */
 .boton {
   width: 100%;
   padding: var(--espacio-3) var(--espacio-4);
-  background: var(--color-fondo);
+  background: transparent;
   border: 1px solid var(--color-borde-fuerte);
   border-radius: var(--radio-md);
   font-family: var(--fuente-texto);

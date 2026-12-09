@@ -23,6 +23,8 @@
   --color-texto-peligro: var(--nexo-coral-200);
   --fuente-texto: var(--nexo-fuente-texto);
   --fuente-titulo: var(--nexo-fuente-titulo);
+  --color-lima: var(--nexo-lima-300);
+  --color-lima-hover: var(--nexo-lima-200);
 }
 
 /* La vista de formación cambia el acento a dorado sin tocar los componentes. */

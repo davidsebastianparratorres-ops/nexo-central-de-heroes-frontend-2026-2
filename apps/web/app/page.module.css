@@ -5,6 +5,16 @@
   padding-bottom: var(--espacio-9);
 }
 
+button.enlaceMision {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
 /* --- PORTADA --- */
 .portada {
   position: relative;

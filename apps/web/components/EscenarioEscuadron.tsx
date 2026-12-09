@@ -53,11 +53,11 @@ export function EscenarioEscuadron({ heroes }: Props) {
     >
       <Image
         className={styles.fondo}
-          src="/ciudad-nexo.jpg"
+        src="/ciudad-nexo.jpg"
         alt=""
         aria-hidden="true"
-          width={1380}
-          height={268}
+        width={1380}
+        height={268}
       />
       <div className={styles.velo} aria-hidden="true" />
 
@@ -77,7 +77,7 @@ export function EscenarioEscuadron({ heroes }: Props) {
                 <div className={styles.unidadOcupada}>
                   <button
                     type="button"
-                    className={styles.botonDetalle}
+                    className={styles.botonUnidad}
                     aria-label={`Ver detalles de ${heroe.nombre}`}
                     onClick={(evento) => {
                       setFicha({ heroe, botonOrigen: evento.currentTarget });
@@ -94,13 +94,13 @@ export function EscenarioEscuadron({ heroes }: Props) {
                         }}
                       />
                     ) : (
-                      <span className={styles.nombreSinArte}>{heroe.nombre}</span>
+                      <span className={styles.nombreUnidad}>{heroe.nombre}</span>
                     )}
                   </button>
                   <div className={styles.fichaUnidad}>
                     <button
                       type="button"
-                      className={styles.botonNombreUnidad}
+                      className={`${styles.botonUnidad} ${styles.nombreUnidad}`}
                       onClick={(evento) => {
                         setFicha({ heroe, botonOrigen: evento.currentTarget });
                       }}

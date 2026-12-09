@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BotonBriefing } from "../components/BotonBriefing";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { API_NEXO } from "../lib/config";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
@@ -73,6 +74,12 @@ function normalizarMisiones(datos: unknown): Mision[] {
       presupuesto: elemento.presupuesto,
       objetivo: elemento.objetivo,
       rolesRequeridos: [...new Set(rolesRequeridos.filter(Boolean))],
+      riesgo:
+        typeof elemento.riesgo === "string" ? elemento.riesgo : undefined,
+      descripcion:
+        typeof elemento.descripcion === "string"
+          ? elemento.descripcion
+          : undefined,
     };
   });
 }
@@ -257,13 +264,23 @@ export default async function Campana() {
                       )}
                     </div>
 
-                    <Link
-                      href={`/formacion/${mision.id}`}
-                      className={`boton-primario ${styles.enlaceMision}`}
+                    <BotonBriefing
+                      className={styles.enlaceMision}
+                      hrefFormar={`/formacion/${mision.id}`}
+                      mision={{
+                        id: mision.id,
+                        numero: indice + 1,
+                        nombre: mision.nombre,
+                        presupuesto: mision.presupuesto,
+                        objetivo: mision.objetivo,
+                        rolesRequeridos: mision.rolesRequeridos,
+                        riesgo: mision.riesgo,
+                        descripcion: mision.descripcion,
+                      }}
                     >
-                      <span>Preparar equipo</span>
+                      <span>Ver briefing y requisitos</span>
                       <span aria-hidden="true">↗</span>
-                    </Link>
+                    </BotonBriefing>
                   </div>
                 </article>
               </li>

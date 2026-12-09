@@ -198,7 +198,9 @@ export function BriefingMision({
               </div>
             </div>
 
-            <div className={styles.cuerpoDialogo}>
+            <div
+              className={`${styles.cuerpoDialogo} ${styles.desplazable}`}
+            >
               <div className={styles.bloqueObjetivo}>
                 <span className={styles.etiquetaObjetivo}>Tu objetivo</span>
                 <p className={styles.textoObjetivo}>
