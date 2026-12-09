@@ -48,7 +48,23 @@
   pointer-events: none;
 }
 
+.botonDetalle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.botonDetalle:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: -4px;
+}
+
 .spriteCuerpo {
+  display: block;
   position: absolute;
   inset: var(--espacio-3) var(--espacio-4) 0;
   background-repeat: no-repeat;
@@ -152,6 +168,25 @@
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
+}
+
+.botonNombre {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.botonNombre:hover {
+  color: var(--color-acento);
+}
+
+.botonNombre:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 3px;
 }
 
 .bloqueCoste {
@@ -282,6 +317,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tarjeta,
   .spriteCuerpo,
+  .botonNombre,
   .enlaceExpediente,
   .boton {
     transition: none;

@@ -18,6 +18,10 @@
   --nexo-oro-200: #f3db9f;
   --nexo-coral-400: #f19383;
   --nexo-coral-200: #ffb5a9;
+  --nexo-oro-fijo-300: #dfc48a;      /* mismo oro, pero fijo: no cambia con .tema-formacion */
+  --nexo-cian-300: #82b5ae;          /* etiquetas frías de la franja editorial */
+  --nexo-tinta-950-72: #091416b8;    /* tinta-950 al 72 %, para insignias sobre imagen */
+  --nexo-musgo-700: #263f31;
   --nexo-fuente-texto: "DM Sans", system-ui, sans-serif;
   --nexo-fuente-titulo: "Space Grotesk", system-ui, sans-serif;
 }

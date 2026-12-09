@@ -1,26 +1,23 @@
 .pagina {
-  max-width: var(--ancho-maximo);
-  margin: 0 auto;
-  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-9);
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-8);
+  gap: var(--espacio-7);
+  padding-bottom: var(--espacio-9);
 }
 
-/* --- HERO / PORTADA --- */
+/* --- PORTADA --- */
 .portada {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: var(--espacio-6);
-  min-height: calc(var(--espacio-9) * 6);
-  padding: var(--espacio-8) var(--espacio-7) var(--espacio-9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  min-height: var(--alto-portada);
+  margin: 0 auto;
+  padding: var(--espacio-9) var(--margen-pagina) var(--espacio-9);
   background-color: var(--color-fondo-profundo);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg);
   overflow: hidden;
-  box-shadow: var(--sombra-elevada);
 }
 
 .fondoCiudad {
@@ -29,19 +26,37 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
+  object-position: center 25%;
+  opacity: 0.5;
   pointer-events: none;
+}
+
+.arteHeroes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, var(--color-fondo) 28%);
 }
 
 .veloPortada {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--color-fondo-profundo) 0%,
-    var(--color-fondo) 48%,
-    transparent 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      var(--color-fondo-profundo) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 70%,
+      var(--color-fondo-profundo) 100%
+    );
   pointer-events: none;
 }
 
@@ -58,75 +73,57 @@
   margin: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-display);
-  font-weight: 700;
+  font-weight: 500;
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
-  max-width: 12ch;
+  max-width: 10ch;
+  text-wrap: balance;
+}
+
+.acento {
+  display: block;
+  color: var(--color-acento);
 }
 
 .descripcionPortada {
   margin: 0;
+  max-width: 38ch;
   font-size: var(--texto-base);
   line-height: var(--altura-linea);
   color: var(--color-texto-suave);
-  max-width: 44ch;
 }
 
 .ctaPortada {
   display: inline-flex;
   align-items: center;
-  gap: var(--espacio-4);
+  justify-content: space-between;
+  gap: var(--espacio-7);
+  min-width: calc(var(--espacio-9) * 2.5);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-radius: var(--radio-recto);
   text-decoration: none;
 }
 
-/* --- ESCUADRÓN DESTACADO (SPRITES CUERPO COMPLETO) --- */
-.escenarioHeroes {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--espacio-2);
-  height: 100%;
-  min-height: calc(var(--espacio-9) * 4.5);
-  pointer-events: none;
-}
-
-.figuraHeroe {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  background-repeat: no-repeat;
-  filter: drop-shadow(var(--sombra-elevada));
-  transition: transform var(--duracion-media) var(--curva-nexo);
-}
-
-.figuraCentral {
-  transform: scale(1.12);
-  z-index: 2;
-}
-
-/* --- METADATOS INFERIORES DE PORTADA --- */
 .barraInferiorPortada {
   position: absolute;
-  left: var(--espacio-7);
-  right: var(--espacio-7);
-  bottom: var(--espacio-4);
+  left: var(--margen-pagina);
+  right: var(--margen-pagina);
+  bottom: var(--espacio-5);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--espacio-3);
-  padding-top: var(--espacio-3);
-  border-top: 1px solid var(--color-borde);
 }
 
 .metaPortada {
   font-size: var(--texto-xs);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--interletra-etiqueta);
-  color: var(--color-texto-tenue);
+  color: var(--color-texto);
 }
 
 /* --- FRANJA EDITORIAL --- */
@@ -136,17 +133,22 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-4);
-  padding: var(--espacio-5) 0;
-  border-top: 1px solid var(--color-borde);
-  border-bottom: 1px solid var(--color-borde);
+  padding: 0 var(--margen-pagina);
+}
+
+.etiquetaFria {
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--interletra-etiqueta);
+  color: var(--color-etiqueta-fria);
 }
 
 .lemaEditorial {
   margin: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
-  font-weight: 500;
-  letter-spacing: var(--interletra-titulo);
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--color-texto);
   text-align: center;
 }
@@ -155,7 +157,11 @@
 .seccionMisiones {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-5);
+  gap: var(--espacio-6);
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: var(--espacio-8) var(--espacio-5) 0;
 }
 
 .cabeceraMisiones {
@@ -167,12 +173,20 @@
 }
 
 .tituloSeccion {
-  margin: var(--espacio-1) 0 0;
+  margin: var(--espacio-2) 0 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-titulo);
+  font-weight: 500;
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
+}
+
+.introSeccion {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
 }
 
 .listaMisiones {
@@ -180,55 +194,128 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacio-9) * 4), 1fr));
-  gap: var(--espacio-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-4);
 }
 
 .tarjetaMision {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--espacio-5);
   height: 100%;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
-  padding: var(--espacio-5);
+  overflow: hidden;
   transition:
     border-color var(--duracion-media) var(--curva-nexo),
+    background var(--duracion-media) var(--curva-nexo),
     transform var(--duracion-media) var(--curva-nexo),
     box-shadow var(--duracion-media) var(--curva-nexo);
 }
 
-.tarjetaMision:hover {
-  border-color: var(--color-borde-fuerte);
-  transform: translateY(calc(-1 * var(--espacio-1)));
+.tarjetaMision:hover,
+.tarjetaMision:focus-within,
+.tarjetaActiva {
+  background: var(--color-superficie-activa);
+  border-color: var(--color-acento);
   box-shadow: var(--sombra-elevada);
+}
+
+.tarjetaMision:hover {
+  transform: translateY(calc(-1 * var(--espacio-1)));
+}
+
+.imagenTarjeta {
+  position: relative;
+  height: var(--alto-tarjeta-imagen);
+  background: var(--color-fondo-profundo);
+  overflow: hidden;
+}
+
+.fotoTarjeta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.insigniasTarjeta {
+  position: absolute;
+  top: var(--espacio-3);
+  left: var(--espacio-3);
+  right: var(--espacio-3);
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+}
+
+.insigniaRiesgo {
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-velo-etiqueta);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.insigniaEstado {
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-acento-suave);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--color-sobre-acento);
+}
+
+.cuerpoTarjeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
 }
 
 .encabezadoTarjeta {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
+  gap: var(--espacio-3);
+}
+
+.etiquetaOperacion {
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--interletra-etiqueta);
+  color: var(--color-texto-tenue);
 }
 
 .tituloMision {
   margin: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
+  font-weight: 500;
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
 }
 
+.descripcionMision {
+  margin: 0;
+  flex: 1;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
 .metricasMision {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espacio-3);
-  padding: var(--espacio-3);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
+  padding: var(--espacio-5) 0 var(--espacio-4);
+  border-top: 1px solid var(--color-borde);
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .datoMetrica {
@@ -237,43 +324,56 @@
   gap: var(--espacio-1);
 }
 
-.etiquetaMetrica {
-  font-size: var(--texto-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--interletra-etiqueta);
-  color: var(--color-texto-tenue);
-}
-
 .valorMetrica {
   font-family: var(--fuente-titulo);
-  font-size: var(--texto-base);
-  font-weight: 700;
+  font-size: var(--texto-lg);
+  font-weight: 500;
+  line-height: 1;
   color: var(--color-texto);
+}
+
+.etiquetaMetrica {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
 }
 
 .rolesLista {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--espacio-2);
+}
+
+.rolesTitulo {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
 }
 
 .chipRol {
   display: inline-flex;
   align-items: center;
   padding: var(--espacio-1) var(--espacio-3);
-  background: var(--color-superficie-elevada);
-  border: 1px solid var(--color-borde-fuerte);
-  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+  border-radius: var(--radio-sm);
   font-size: var(--texto-xs);
-  color: var(--color-texto-suave);
+  font-weight: 700;
+  color: var(--color-texto);
 }
 
 .enlaceMision {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-acento);
   text-decoration: none;
+  transition: color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.enlaceMision:hover {
+  color: var(--color-acento-hover);
 }
 
 .vacio {
@@ -281,14 +381,21 @@
   color: var(--color-texto-suave);
 }
 
-@media (max-width: 60rem) {
-  .portada {
-    grid-template-columns: 1fr;
-    padding: var(--espacio-6) var(--espacio-5) var(--espacio-9);
+@media (max-width: 64rem) {
+  .listaMisiones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .escenarioHeroes {
-    min-height: calc(var(--espacio-9) * 3.5);
+  .arteHeroes {
+    width: 100%;
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 40rem) {
+  .portada {
+    min-height: auto;
+    padding: var(--espacio-8) var(--espacio-5) calc(var(--espacio-9) + var(--espacio-5));
   }
 
   .barraInferiorPortada {
@@ -296,15 +403,23 @@
     right: var(--espacio-5);
   }
 
+  .listaMisiones {
+    grid-template-columns: 1fr;
+  }
+
   .franjaEditorial {
     justify-content: center;
     text-align: center;
   }
+
+  .seccionMisiones {
+    padding-top: var(--espacio-6);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .figuraHeroe,
-  .tarjetaMision {
+  .tarjetaMision,
+  .enlaceMision {
     transition: none;
   }
 

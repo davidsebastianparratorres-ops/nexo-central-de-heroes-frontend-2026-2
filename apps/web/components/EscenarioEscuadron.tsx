@@ -1,8 +1,10 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import { useEquipo } from "../context/equipo";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { FichaHeroe } from "./FichaHeroe";
 import styles from "./EscenarioEscuadron.module.css";
 
 type ArteExtendido = NonNullable<Heroe["arte"]> & {
@@ -24,6 +26,10 @@ function calcularPosicionSprite(arte: ArteExtendido): string {
 
 export function EscenarioEscuadron({ heroes }: Props) {
   const { ids, despachar } = useEquipo();
+  const [ficha, setFicha] = useState<{
+    heroe: Heroe;
+    botonOrigen: HTMLButtonElement;
+  } | null>(null);
 
   const plazas = [0, 1, 2, 3].map((indice) => {
     const heroeId = ids[indice];
@@ -38,6 +44,8 @@ export function EscenarioEscuadron({ heroes }: Props) {
     filtro?.focus();
   }
 
+  const cerrarFicha = useCallback(() => setFicha(null), []);
+
   return (
     <section
       className={styles.escenario}
@@ -45,11 +53,11 @@ export function EscenarioEscuadron({ heroes }: Props) {
     >
       <Image
         className={styles.fondo}
-        src="/ciudad-nexo.svg"
+          src="/ciudad-nexo.jpg"
         alt=""
         aria-hidden="true"
-        width={1440}
-        height={810}
+          width={1380}
+          height={268}
       />
       <div className={styles.velo} aria-hidden="true" />
 
@@ -67,20 +75,38 @@ export function EscenarioEscuadron({ heroes }: Props) {
             <div key={indice} className={styles.plaza}>
               {heroe ? (
                 <div className={styles.unidadOcupada}>
-                  {arte && spriteUrl && (
-                    <div
-                      className={styles.spriteCuerpo}
-                      role="img"
-                      aria-label={heroe.nombre}
-                      style={{
-                        backgroundImage: `url(${spriteUrl})`,
-                        backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-                        backgroundPosition: calcularPosicionSprite(arte),
-                      }}
-                    />
-                  )}
+                  <button
+                    type="button"
+                    className={styles.botonDetalle}
+                    aria-label={`Ver detalles de ${heroe.nombre}`}
+                    onClick={(evento) => {
+                      setFicha({ heroe, botonOrigen: evento.currentTarget });
+                    }}
+                  >
+                    {arte && spriteUrl ? (
+                      <span
+                        className={styles.spriteCuerpo}
+                        aria-hidden="true"
+                        style={{
+                          backgroundImage: `url(${spriteUrl})`,
+                          backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+                          backgroundPosition: calcularPosicionSprite(arte),
+                        }}
+                      />
+                    ) : (
+                      <span className={styles.nombreSinArte}>{heroe.nombre}</span>
+                    )}
+                  </button>
                   <div className={styles.fichaUnidad}>
-                    <span className={styles.nombreUnidad}>{heroe.nombre}</span>
+                    <button
+                      type="button"
+                      className={styles.botonNombreUnidad}
+                      onClick={(evento) => {
+                        setFicha({ heroe, botonOrigen: evento.currentTarget });
+                      }}
+                    >
+                      {heroe.nombre}
+                    </button>
                     <button
                       type="button"
                       className={styles.botonRetirarPlaza}
@@ -123,6 +149,13 @@ export function EscenarioEscuadron({ heroes }: Props) {
       <p className={styles.notaInferior}>
         Tu escuadrón comienza aquí. Recluta héroes en el arsenal inferior.
       </p>
+      {ficha && (
+        <FichaHeroe
+          heroe={ficha.heroe}
+          botonOrigen={ficha.botonOrigen}
+          onClose={cerrarFicha}
+        />
+      )}
     </section>
   );
 }

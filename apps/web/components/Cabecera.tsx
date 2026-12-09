@@ -93,6 +93,7 @@ export function Cabecera() {
 
         {sesion ? (
           <div className={styles.zonaSesion}>
+            <span className={styles.estadoCentral}>Central en línea</span>
             <span className={styles.usuario}>
               <span className={styles.indicadorActivo} aria-hidden="true" />
               {sesion.usuario.usuario}
@@ -120,12 +121,15 @@ export function Cabecera() {
             )}
           </div>
         ) : (
-          <Link
-            href="/ingresar"
-            className={`boton-primario ${styles.enlaceAcceso}`}
-          >
-            Ingresar
-          </Link>
+          <div className={styles.zonaSesion}>
+            <span className={styles.estadoCentral}>Central en línea</span>
+            <Link
+              href="/ingresar"
+              className={`boton-primario ${styles.enlaceAcceso}`}
+            >
+              Ingresar
+            </Link>
+          </div>
         )}
       </div>
     </header>

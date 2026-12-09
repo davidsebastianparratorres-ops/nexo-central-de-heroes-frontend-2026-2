@@ -1,8 +1,10 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
+import { FichaHeroe } from "./FichaHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
 type ArteExtendido = NonNullable<Heroe["arte"]> & {
@@ -30,6 +32,10 @@ export function TarjetaHeroe({
   reclutable = true,
 }: Props) {
   const { ids, despachar } = useEquipo();
+  const [ficha, setFicha] = useState<{
+    heroe: Heroe;
+    botonOrigen: HTMLButtonElement;
+  } | null>(null);
 
   const enEquipo = ids.includes(heroe.id);
   const activo = seleccionada || enEquipo;
@@ -52,6 +58,8 @@ export function TarjetaHeroe({
     }
   }
 
+  const cerrarFicha = useCallback(() => setFicha(null), []);
+
   return (
     <article
       className={styles.tarjeta}
@@ -59,18 +67,26 @@ export function TarjetaHeroe({
       data-rol={heroe.rol}
     >
       <div className={styles.zonaArte}>
-        {arte && spriteUrl && (
+        <button
+          type="button"
+          className={styles.botonDetalle}
+          aria-label={`Ver detalles de ${heroe.nombre}`}
+          onClick={(evento) => {
+            setFicha({ heroe, botonOrigen: evento.currentTarget });
+          }}
+        >
+          {arte && spriteUrl && (
           <div
             className={styles.spriteCuerpo}
-            role="img"
-            aria-label={heroe.nombre}
+            aria-hidden="true"
             style={{
               backgroundImage: `url(${spriteUrl})`,
               backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
               backgroundPosition: calcularPosicionSprite(arte),
             }}
           />
-        )}
+          )}
+        </button>
         <div className={styles.veloArte} aria-hidden="true" />
 
         <div className={styles.barraSuperiorArte}>
@@ -90,8 +106,17 @@ export function TarjetaHeroe({
       <div className={styles.cuerpo}>
         <div className={styles.cabeceraDatos}>
           <div className={styles.identidad}>
-            
-            <h3 className={styles.nombre}>{heroe.nombre}</h3>
+            <h3 className={styles.nombre}>
+              <button
+                type="button"
+                className={styles.botonNombre}
+                onClick={(evento) => {
+                  setFicha({ heroe, botonOrigen: evento.currentTarget });
+                }}
+              >
+                {heroe.nombre}
+              </button>
+            </h3>
           </div>
 
           <div className={styles.bloqueCoste}>
@@ -134,6 +159,13 @@ export function TarjetaHeroe({
           </button>
         )}
       </div>
+      {ficha && (
+        <FichaHeroe
+          heroe={ficha.heroe}
+          botonOrigen={ficha.botonOrigen}
+          onClose={cerrarFicha}
+        />
+      )}
     </article>
   );
 }

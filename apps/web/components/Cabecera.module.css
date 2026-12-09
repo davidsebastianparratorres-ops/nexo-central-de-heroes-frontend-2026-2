@@ -3,21 +3,20 @@
   top: 0;
   z-index: 20;
   background: var(--color-fondo);
-  border-bottom: 1px solid var(--color-borde);
 }
 
 .contenedor {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: var(--espacio-5);
-  max-width: var(--ancho-maximo);
+  max-width: var(--ancho-contenido);
   margin: 0 auto;
-  padding: var(--espacio-4) var(--margen-pagina);
+  padding: var(--espacio-4) var(--espacio-5);
 }
 
 .marca {
+  justify-self: start;
   display: inline-flex;
   flex-direction: column;
   gap: var(--espacio-1);
@@ -36,15 +35,17 @@
 
 .subtituloMarca {
   font-size: var(--texto-xs);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--interletra-etiqueta);
-  color: var(--color-texto-tenue);
+  color: var(--color-texto-suave);
 }
 
 .navegacion {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--espacio-6);
 }
 
@@ -57,51 +58,35 @@
   font-family: var(--fuente-titulo);
   font-size: var(--texto-sm);
   font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--color-texto-suave);
+  color: var(--color-texto);
   text-decoration: none;
   transition: color var(--duracion-rapida) var(--curva-nexo);
 }
 
 .enlace:hover {
-  color: var(--color-texto);
+  color: var(--color-oro);
 }
 
 .enlace[aria-current="page"] {
-  color: var(--color-acento);
-  font-weight: 700;
-}
-
-.enlace[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--color-acento);
-  border-radius: var(--radio-pildora);
+  color: var(--color-oro);
 }
 
 .enlaceSalaMando {
-  color: var(--color-acento);
+  color: var(--color-texto);
 }
 
-.enlaceSalaMando:hover {
-  color: var(--color-acento-hover);
-}
-
-.enlaceSalaMando[aria-current="page"]::after {
-  display: none;
+.enlaceExterno::after {
+  content: "\2197";
+  font-size: var(--texto-xs);
 }
 
 .contadorSalaMando {
   display: inline-grid;
-  min-width: 1.25rem;
-  height: 1.25rem;
+  min-width: var(--espacio-5);
+  height: var(--espacio-5);
   place-items: center;
   padding: 0 var(--espacio-1);
-  background: var(--color-acento);
+  background: var(--color-oro);
   border-radius: var(--radio-pildora);
   font-family: var(--fuente-texto);
   font-size: var(--texto-xs);
@@ -111,10 +96,21 @@
 }
 
 .zonaSesion {
+  justify-self: end;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--espacio-3);
+}
+
+.estadoCentral {
+  justify-self: end;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--interletra-etiqueta);
+  color: var(--color-acento);
 }
 
 .usuario {
@@ -182,9 +178,31 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 58rem) {
+  .contenedor {
+    grid-template-columns: 1fr auto;
+  }
+
+  .navegacion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: var(--espacio-5);
+  }
+}
+
+@media (max-width: 40rem) {
+  .estadoCentral {
+    display: none;
+  }
+
+  .navegacion {
+    gap: var(--espacio-4);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enlace,
-  .enlaceSalaMando,
   .botonReintentar {
     transition: none;
   }

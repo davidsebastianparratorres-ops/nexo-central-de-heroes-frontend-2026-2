@@ -128,12 +128,43 @@
   width: 100%;
 }
 
+.botonDetalle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.botonDetalle:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 3px;
+  border-radius: var(--radio-sm);
+}
+
 .spriteCuerpo {
+  display: block;
   width: calc(var(--espacio-9) * 2.1);
   max-width: 100%;
   aspect-ratio: 2 / 3;
   background-repeat: no-repeat;
   filter: drop-shadow(var(--sombra-elevada));
+  transition:
+    filter var(--duracion-media) var(--curva-nexo),
+    transform var(--duracion-media) var(--curva-nexo);
+}
+
+.botonDetalle:hover .spriteCuerpo,
+.botonDetalle:focus-visible .spriteCuerpo {
+  filter: brightness(1.12) drop-shadow(0 0 0.75rem var(--color-acento))
+    drop-shadow(var(--sombra-elevada));
+  transform: translateY(calc(-1 * var(--espacio-1))) scale(1.03);
+}
+
+.nombreSinArte {
+  padding: var(--espacio-5);
+  color: var(--color-texto);
 }
 
 .fichaUnidad {
@@ -146,10 +177,19 @@
   border-radius: var(--radio-pildora);
 }
 
-.nombreUnidad {
+.botonNombreUnidad {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--fuente-texto);
   font-size: var(--texto-xs);
   font-weight: 700;
   color: var(--color-texto);
+  cursor: pointer;
+}
+
+.botonNombreUnidad:hover {
+  color: var(--color-acento);
 }
 
 .botonRetirarPlaza {
@@ -201,7 +241,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .botonVacio {
+  .botonVacio,
+  .spriteCuerpo,
+  .botonNombreUnidad {
     transition: none;
   }
 

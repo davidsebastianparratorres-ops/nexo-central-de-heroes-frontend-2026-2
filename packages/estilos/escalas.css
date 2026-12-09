@@ -1,5 +1,12 @@
 /* Escalas de NEXO. Convierte px a rem dividiendo entre 16 (13px = 0.8125rem). Usa rem para texto y espacios, px para radios, ms para duraciones. */
 :root {
+  --ancho-contenido: 78rem;          /* 1248px: columna de cabecera y secciones */
+  --alto-portada: 38.75rem;          /* 620px */
+  --alto-escenario: 28.5rem;         /* 456px */
+  --alto-tarjeta-imagen: 8.625rem;   /* 138px */
+  --ancho-plataforma: 14rem;         /* 224px */
+  --alto-plataforma: 3rem;           /* 48px */
+  --radio-recto: 2px;   
   --texto-xs: 0.6875rem; /* 11px */
   --texto-sm: 0.8125rem; /* 13px */
   --texto-base: 1rem; /* 16px */

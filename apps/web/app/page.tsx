@@ -115,11 +115,11 @@ export default async function Campana() {
       <section className={styles.portada} aria-labelledby="titulo-portada">
         <Image
           className={styles.fondoCiudad}
-          src="/ciudad-nexo.svg"
+          src="/portada-heroes.jpg"
           alt=""
           aria-hidden="true"
-          width={1440}
-          height={810}
+          width={1455}
+          height={865}
           priority
           sizes="100vw"
         />
@@ -208,49 +208,63 @@ export default async function Campana() {
             {misiones.map((mision, indice) => (
               <li key={mision.id}>
                 <article className={styles.tarjetaMision}>
-                  <div className={styles.encabezadoTarjeta}>
-                    <span className="kicker">
-                      Misión {String(indice + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className={styles.tituloMision}>{mision.nombre}</h3>
+                  <div className={styles.imagenTarjeta}>
+                    <Image
+                      className={styles.fotoTarjeta}
+                      src="/ciudad-nexo.jpg"
+                      alt=""
+                      fill
+                      sizes="(max-width: 40rem) 90vw, (max-width: 64rem) 45vw, 25rem"
+                    />
                   </div>
 
-                  <div className={styles.metricasMision}>
-                    <div className={styles.datoMetrica}>
-                      <span className={styles.etiquetaMetrica}>Presupuesto</span>
-                      <span className={styles.valorMetrica}>
-                        {mision.presupuesto} créditos
+                  <div className={styles.cuerpoTarjeta}>
+                    <div className={styles.encabezadoTarjeta}>
+                      <span className="kicker">
+                        Misión {String(indice + 1).padStart(2, "0")}
                       </span>
+                      <h3 className={styles.tituloMision}>{mision.nombre}</h3>
                     </div>
-                    <div className={styles.datoMetrica}>
-                      <span className={styles.etiquetaMetrica}>Objetivo</span>
-                      <span className={styles.valorMetrica}>
-                        {mision.objetivo} pts
-                      </span>
-                    </div>
-                  </div>
 
-                  <div className={styles.rolesLista}>
-                    {mision.rolesRequeridos.length > 0 ? (
-                      mision.rolesRequeridos.map((rol) => (
-                        <span key={rol} className={styles.chipRol}>
-                          {rol}
+                    <div className={styles.metricasMision}>
+                      <div className={styles.datoMetrica}>
+                        <span className={styles.etiquetaMetrica}>
+                          Presupuesto
                         </span>
-                      ))
-                    ) : (
-                      <span className={styles.chipRol}>
-                        Sin roles específicos
-                      </span>
-                    )}
-                  </div>
+                        <span className={styles.valorMetrica}>
+                          {mision.presupuesto} créditos
+                        </span>
+                      </div>
+                      <div className={styles.datoMetrica}>
+                        <span className={styles.etiquetaMetrica}>Objetivo</span>
+                        <span className={styles.valorMetrica}>
+                          {mision.objetivo} pts
+                        </span>
+                      </div>
+                    </div>
 
-                  <Link
-                    href={`/formacion/${mision.id}`}
-                    className={`boton-primario ${styles.enlaceMision}`}
-                  >
-                    <span>Preparar equipo</span>
-                    <span aria-hidden="true">↗</span>
-                  </Link>
+                    <div className={styles.rolesLista}>
+                      {mision.rolesRequeridos.length > 0 ? (
+                        mision.rolesRequeridos.map((rol) => (
+                          <span key={rol} className={styles.chipRol}>
+                            {rol}
+                          </span>
+                        ))
+                      ) : (
+                        <span className={styles.chipRol}>
+                          Sin roles específicos
+                        </span>
+                      )}
+                    </div>
+
+                    <Link
+                      href={`/formacion/${mision.id}`}
+                      className={`boton-primario ${styles.enlaceMision}`}
+                    >
+                      <span>Preparar equipo</span>
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
                 </article>
               </li>
             ))}

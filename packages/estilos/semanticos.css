@@ -1,5 +1,10 @@
 /* Tokens semánticos: nombran el uso. Los componentes solo usan estos. Cada valor es var(--nexo-...) de primitivos.css; aquí no se escribe ningún color. */
 :root {
+  --color-oro: var(--nexo-oro-fijo-300);
+  --color-etiqueta-fria: var(--nexo-cian-300);
+  --color-velo-etiqueta: var(--nexo-tinta-950-72);
+  --color-superficie-resalte: var(--nexo-musgo-700);
+  --color-acento-suave: var(--nexo-lima-100);
   --color-fondo: var(--nexo-tinta-900);
   --color-fondo-profundo: var(--nexo-tinta-950);
   --color-superficie: var(--nexo-pino-800);
@@ -24,5 +29,6 @@
 .tema-formacion {
   --color-acento: var(--nexo-oro-300);
   --color-acento-hover: var(--nexo-oro-200);
+  --color-acento-suave: var(--nexo-oro-200);
   --color-foco: var(--nexo-oro-200);
 }
