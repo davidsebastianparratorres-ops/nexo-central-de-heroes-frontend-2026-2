@@ -15,7 +15,7 @@ export function TarjetaHeroe({
       : "0% 0%";
 
   return (
-    <article>
+    <article className="superficie">
       {heroe.arte && (
         <div
           className="retrato"
@@ -33,7 +33,7 @@ export function TarjetaHeroe({
         <p>
           {heroe.rol} · {heroe.coste} créditos
         </p>
-        <button type="button" onClick={() => onReclutar(heroe)}>
+        <button className= "boton-primario" type="button" onClick={() => onReclutar(heroe)}>
           Reclutar
         </button>
       </div>

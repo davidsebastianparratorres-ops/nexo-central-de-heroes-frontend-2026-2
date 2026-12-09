@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { obtenerHeroes } from "../lib/servicios";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
 type RespuestaPagina = {
@@ -17,6 +19,10 @@ export function ListaCatalogo({
 }: {
   heroesIniciales?: Heroe[];
 }) {
+  const searchParams = useSearchParams();
+  const nombreFiltro = searchParams.get("nombre") ?? "";
+  const rolFiltro = searchParams.get("rol") ?? "";
+  const rolNormalizado = rolFiltro.trim().toLocaleLowerCase();
   const [pagina, setPagina] = useState(1);
   const [heroes, setHeroes] = useState<Heroe[]>(heroesIniciales);
   const [total, setTotal] = useState<number>(heroesIniciales.length);
@@ -29,6 +35,10 @@ export function ListaCatalogo({
   const reintentar = useCallback(() => {
     setIntento((n) => n + 1);
   }, []);
+
+  const heroesVisibles = filtrarHeroes(heroes, nombreFiltro).filter((heroe) =>
+    rolNormalizado ? heroe.rol.toLocaleLowerCase() === rolNormalizado : true,
+  );
 
   useEffect(() => {
     let cancelado = false;
@@ -78,13 +88,18 @@ export function ListaCatalogo({
   return (
     <section aria-label="Lista de héroes">
       <p>
-        Página {pagina} · Mostrando {heroes.length} de {total} héroes
+        Página {pagina} · Mostrando {heroesVisibles.length} de {heroes.length}{" "}
+        héroes de esta página ({total} en total)
       </p>
-      <div className="catalogo-grid">
-        {heroes.map((heroe) => (
-          <TarjetaHeroe key={heroe.id} heroe={heroe} />
-        ))}
-      </div>
+      {heroesVisibles.length > 0 ? (
+        <div className="catalogo-grid">
+          {heroesVisibles.map((heroe) => (
+            <TarjetaHeroe key={heroe.id} heroe={heroe} />
+          ))}
+        </div>
+      ) : (
+        <p>No hay héroes que coincidan con los filtros en esta página.</p>
+      )}
       <div className="paginacion">
         <button
           type="button"

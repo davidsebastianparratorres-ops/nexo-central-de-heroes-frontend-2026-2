@@ -1,79 +1,58 @@
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: #0c181a;
-  color: #eef5ec;
-  font: 16px/1.6 system-ui;
-}
+/* Maquetación del laboratorio Vite usando únicamente tokens de NEXO */
 main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 40px 24px;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-7) var(--margen-pagina);
 }
+
 header {
-  padding: 40px 0 60px;
-  border-bottom: 1px solid #415755;
+  padding: var(--espacio-7) 0 var(--espacio-8);
+  border-bottom: 1px solid var(--color-borde);
 }
-header > p:first-child {
-  color: #c9ee85;
-  letter-spacing: 0.15em;
-  font-size: 12px;
-}
+
 h1 {
-  font-size: clamp(48px, 10vw, 90px);
-  line-height: 1;
-  margin: 24px 0;
+  margin: var(--espacio-5) 0;
 }
+
 h2 {
-  margin-top: 40px;
+  margin-top: var(--espacio-7);
 }
+
 .catalogo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: var(--espacio-5);
 }
+
 article {
-  background: #172c2e;
-  border-radius: 12px;
   overflow: hidden;
-  transition: transform 0.2s;
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo);
 }
+
 article:hover {
-  transform: translateY(-4px);
+  transform: translateY(calc(-1 * var(--espacio-1)));
+  box-shadow: var(--sombra-elevada);
 }
+
 .retrato {
   aspect-ratio: 1;
   background-repeat: no-repeat;
+  background-size: cover;
+  border-radius: var(--radio-md);
 }
+
 .ficha {
-  padding: 20px;
+  padding-top: var(--espacio-4);
 }
+
 h3 {
-  font-size: 25px;
-  margin: 8px 0;
+  font-size: var(--texto-lg);
+  margin: var(--espacio-2) 0;
 }
+
 small {
-  color: #c9ee85;
-}
-button {
-  padding: 12px 20px;
-  background: #c9ee85;
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-  cursor: pointer;
-}
-button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 4px;
-}
-@media (prefers-reduced-motion: reduce) {
-  article {
-    transition: none;
-  }
-  article:hover {
-    transform: none;
-  }
+  color: var(--color-acento);
+  font-size: var(--texto-sm);
 }

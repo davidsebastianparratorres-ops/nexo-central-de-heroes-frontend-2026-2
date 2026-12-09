@@ -123,12 +123,16 @@ export function App() {
 
   return (
     <main>
-      <section aria-label="Encabezado de misión">
+      <section aria-label="Encabezado de misión" className="superficie">
         <p>
           Misión: <strong>{etiqueta.nombre}</strong> · Presupuesto:{" "}
           <strong>{etiqueta.presupuesto}</strong>
         </p>
-        <button type="button" onClick={abrirDetalleMision}>
+        <button
+          type="button"
+          className="boton-primario"
+          onClick={abrirDetalleMision}
+        >
           Abrir detalle de misión
         </button>
         {detalleMision && <p role="status">{detalleMision}</p>}
@@ -142,12 +146,12 @@ export function App() {
       </p>
 
       <header>
-        <p>RETO 04 · Equipo: {equipo.length} / 4</p>
+        <p className="kicker">RETO 04 · Equipo: {equipo.length} / 4</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
 
-      <section aria-label="Equipo actual">
+      <section aria-label="Equipo actual" className="superficie">
         <p>Equipo: {equipo.length} / 4</p>
         {equipo.length > 0 && (
           <>
@@ -200,7 +204,7 @@ export function App() {
         )}
       </section>
 
-      <section aria-live="polite">
+      <section aria-live="polite" className="superficie">
         <p>
           Héroe seleccionado:{" "}
           <strong>
@@ -209,6 +213,7 @@ export function App() {
         </p>
         <button
           type="button"
+          className="boton-primario"
           onClick={() => {
             if (heroeSeleccionado) {
               dispatch({ tipo: "añadir", id: heroeSeleccionado.id });
@@ -233,9 +238,13 @@ export function App() {
           {cargando ? (
             <p role="status">Buscando héroes…</p>
           ) : error ? (
-            <div role="alert">
+            <div role="alert" className="superficie">
               <p>{error}</p>
-              <button type="button" onClick={reintentar}>
+              <button
+                type="button"
+                className="boton-primario"
+                onClick={reintentar}
+              >
                 Reintentar
               </button>
             </div>

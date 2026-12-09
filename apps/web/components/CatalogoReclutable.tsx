@@ -11,7 +11,7 @@ import { EnlaceHeroe } from "./EnlaceHeroe";
 export function CatalogoReclutable() {
   const searchParams = useSearchParams();
   const busqueda = searchParams.get("nombre") ?? "";
-  const rolFiltro = searchParams.get("rol") ?? "";
+  const rolFiltro = (searchParams.get("rol") ?? "").trim().toLocaleLowerCase();
 
   const { ids, despachar } = useEquipo();
   const [heroes, setHeroes] = useState<Heroe[]>([]);
@@ -63,7 +63,7 @@ export function CatalogoReclutable() {
   }
 
   const visibles = filtrarHeroes(heroes, busqueda).filter((heroe) =>
-    rolFiltro ? heroe.rol === rolFiltro : true
+    rolFiltro ? heroe.rol.toLocaleLowerCase() === rolFiltro : true
   );
 
   return (
