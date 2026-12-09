@@ -155,7 +155,7 @@ export function TarjetaHeroe({
               ? "Retirar agente"
               : equipoCompleto
                 ? "Equipo completo"
-                : "+ Reclutar agente"}
+                : "Reclutar"}
           </button>
         )}
       </div>

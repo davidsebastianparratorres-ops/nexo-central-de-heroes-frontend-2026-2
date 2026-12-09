@@ -198,7 +198,7 @@ export default function Ingresar() {
             >
               <div className={styles.grupoCampo}>
                 <label className={styles.etiqueta} htmlFor="campo-usuario">
-                  Usuario
+                  Alias
                 </label>
                 <input
                   id="campo-usuario"
@@ -216,7 +216,7 @@ export default function Ingresar() {
 
               <div className={styles.grupoCampo}>
                 <label className={styles.etiqueta} htmlFor="campo-clave">
-                  Contraseña
+                  Clave
                 </label>
                 <div className={styles.entradaConControl}>
                   <input
@@ -270,7 +270,7 @@ export default function Ingresar() {
                     ? "Ingresando…"
                     : "Creando cuenta…"
                   : modo === "login"
-                    ? "Entrar a la central"
+                    ? "Ingresar"
                     : "Registrarme"}
               </button>
             </form>

@@ -344,16 +344,18 @@ export default function MisEquipos() {
           )}
 
           {!cargando && equiposVisibles.length > 0 && (
-            <div className={styles.rejillaEquipos}>
+            <ul className={styles.rejillaEquipos}>
               {equiposVisibles.map((equipo) => {
                 const enEdicion = editandoId === equipo.id;
                 const confirmandoBorrar = confirmandoBorrarId === equipo.id;
 
                 return (
-                  <article
+                  <li
                     key={equipo.id}
-                    className={styles.tarjetaEquipo}
-                    aria-labelledby={`titulo-equipo-${equipo.id}`}
+                    className={`${styles.itemEquipo} ${styles.tarjetaEquipo}`}
+                    aria-labelledby={
+                      enEdicion ? undefined : `titulo-equipo-${equipo.id}`
+                    }
                   >
                     <div className={styles.cabeceraTarjeta}>
                       <div className={styles.filaSuperiorTarjeta}>
@@ -366,7 +368,7 @@ export default function MisEquipos() {
                             className={styles.botonEnlace}
                             onClick={() => iniciarEdicion(equipo)}
                           >
-                            Renombrar
+                            Editar
                           </button>
                         )}
                       </div>
@@ -377,11 +379,17 @@ export default function MisEquipos() {
                           onSubmit={(e) => guardarNombre(e, equipo)}
                           noValidate
                         >
+                          <label
+                            className={styles.etiquetaRenombrar}
+                            htmlFor={`nombre-equipo-${equipo.id}`}
+                          >
+                            Nombre del equipo
+                          </label>
                           <div className={styles.filaInputRenombrar}>
                             <input
+                              id={`nombre-equipo-${equipo.id}`}
                               className={styles.entrada}
                               type="text"
-                              aria-label={`Nuevo nombre para ${equipo.nombre}`}
                               value={nuevoNombre}
                               onChange={(e) => setNuevoNombre(e.target.value)}
                               disabled={guardandoId === equipo.id}
@@ -391,7 +399,9 @@ export default function MisEquipos() {
                               className="boton-primario"
                               disabled={guardandoId === equipo.id}
                             >
-                              {guardandoId === equipo.id ? "…" : "Guardar"}
+                              {guardandoId === equipo.id
+                                ? "Guardando…"
+                                : "Guardar cambios"}
                             </button>
                             <button
                               type="button"
@@ -491,7 +501,11 @@ export default function MisEquipos() {
 
                     <div className={styles.pieTarjeta}>
                       {confirmandoBorrar ? (
-                        <div className={styles.confirmacionBorrar}>
+                        <div
+                          className={styles.confirmacionBorrar}
+                          role="dialog"
+                          aria-label="Confirmar eliminación del equipo"
+                        >
                           <span className={styles.textoConfirmar}>
                             ¿Eliminar este equipo?
                           </span>
@@ -522,14 +536,14 @@ export default function MisEquipos() {
                           className={styles.botonPeligro}
                           onClick={() => setConfirmandoBorrarId(equipo.id)}
                         >
-                          Eliminar equipo
+                          Eliminar
                         </button>
                       )}
                     </div>
-                  </article>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </>
       )}
