@@ -13,7 +13,9 @@ export async function cargarCatalogoServidor(
 
   if (!respuesta.ok) {
     const error: ErrorHttp = new Error(
-      `Error HTTP ${respuesta.status} al cargar el catálogo`,
+      `Error HTTP ${respuesta.status} al cargar ${
+        recurso === "misiones" ? "las misiones" : "el catálogo"
+      }`,
     );
     error.status = respuesta.status;
     throw error;

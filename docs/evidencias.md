@@ -251,3 +251,9 @@ Archivo y símbolo: `packages/estilos/base.css` (`body`, `h1`, `h2`, `h3`, `:foc
 Prueba o captura: 3 grupos de casos superados en el editor del taller verificando el uso exclusivo de `var(--...)` sin colores ni tamaños escritos a mano, importación ordenada (`primitivos` → `escalas` → `semanticos` → `base`) y comprobación visual en `labs/vite` junto con `npm run build`.
 Qué aprendí: A aplicar tokens semánticos y escalas sobre etiquetas globales y utilidades reutilizables (`.kicker`, `.boton-primario`, `.superficie`), garantizar un anillo de foco accesible con `:focus-visible` y desactivar animaciones y transiciones cuando el sistema tiene activo `prefers-reduced-motion: reduce`.
 Pendiente: Verificar el contraste WCAG AA de las parejas de colores de la paleta de NEXO (paso 34).
+## Sistema de diseño · Contraste comprobable de la paleta
+
+Archivo y símbolo: `packages/estilos/contraste.ts` (`luminancia`, `contraste`, `cumpleAA`) y suite de pruebas `tests/contraste.test.ts`.
+Prueba o captura: Pruebas superadas en el editor del taller y ejecución de `npx vitest run tests/contraste.test.ts` en verde, verificando `contraste("#c9ee85", "#0c181a") === 13.82`, cumplimiento AA (`>= 4.5`) de texto, texto suave y texto tenue sobre superficie, acentos lima/oro sobre fondo y texto sobre acento.
+Qué aprendí: A calcular la luminancia relativa linealizando cada canal sRGB (`<= 0.04045` vs curva gamma `2.4`) y la razón de contraste WCAG 2.2 sin librerías externas. Además, al medir `--color-borde` (`#304243` sobre `#0c181a`) da `1.71`, suficiente solo para divisores decorativos de tarjetas, pero insuficiente frente al mínimo WCAG 2.2 AA de `3:1` exigido para los límites perceptibles de componentes de interfaz; por eso los campos de formulario e inputs interactivos usan `--color-borde-fuerte` (`#6d897a`, contraste `> 4.5:1`).
+Pendiente: Conectar los tokens y las fuentes `DM Sans` y `Space Grotesk` en la aplicación Next.js `apps/web` (paso 35).
