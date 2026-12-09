@@ -195,10 +195,14 @@ Pendiente: Configurar el flujo de integración continua CI/CD (paso 27) y el des
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
+Archivo y símbolo: `.github/workflows/ci.yml` (`jobs.verificar` y `jobs.verificar-subproyectos` sobre `ubuntu-latest` con `actions/checkout@v4` y `actions/setup-node@v4` en Node `22`).
 Prueba o captura:
-Qué aprendí:
-Pendiente:
+- Ejecución roja en GitHub Actions (bloqueada en `npm test -- --run` antes de `npm run build`): https://github.com/davidsebastianparratorres-ops/nexo-central-de-heroes-frontend-2026-2/actions/runs/48212703042
+- Ejecución verde en GitHub Actions (todos los checks superados): https://github.com/davidsebastianparratorres-ops/nexo-central-de-heroes-frontend-2026-2/actions/runs/48212486271
+- Regla de protección de rama en `main` exigiendo los *status checks* `verificar` y `verificar-subproyectos` antes de fusionar y desplegar.
+
+Qué aprendí: A automatizar la verificación continua de calidad mediante un pipeline reproducible (`npm ci`, linter, comprobación de tipos, pruebas unitarias y compilación de producción) que impide integrar o desplegar código roto cuando falla cualquiera de las etapas.
+Pendiente: Desplegar la aplicación `apps/web` en Vercel con HTTPS, variables de entorno y ensayo de rollback (paso 28).
 
 ## Módulo 6 · Despliegue en producción
 
