@@ -467,22 +467,28 @@ export function PanelEquipo({
           </p>
         )}
 
-        {!sesion ? (
+        {!sesion?.token && (
           <p className={styles.avisoSesion}>
             Sesión inactiva.{" "}
             <Link href="/ingresar" className={styles.enlaceSesion}>
               Ingresar
             </Link>
           </p>
-        ) : (
-          <button
-            type="submit"
-            className={`boton-primario ${styles.botonGuardar}`}
-            disabled={isSubmitting || asignando}
-          >
-            {isSubmitting || asignando ? "Guardando…" : "Guardar equipo"}
-          </button>
         )}
+
+        <button
+          type="submit"
+          className={`boton-primario ${styles.botonGuardar}`}
+          aria-label="Guardar equipo"
+          aria-busy={isSubmitting || asignando}
+          disabled={!sesion?.token || isSubmitting || asignando}
+        >
+          {isSubmitting
+            ? "Guardando…"
+            : asignando
+              ? "Asignando…"
+              : "Guardar equipo"}
+        </button>
 
         {mensajeEstado && (
           <p className={styles.estadoOk} role="status">

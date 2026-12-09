@@ -71,9 +71,12 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({
     ).toBeVisible();
   });
 
-  await test.step("4. Recargar, volver a ingresar y encontrar el equipo en /equipos", async () => {
+  await test.step("4. Recargar y conservar la sesión para encontrar el equipo en /equipos", async () => {
     await page.reload();
-    await ingresar(page);
+    await expect(
+      page.getByRole("button", { name: textos.salir }),
+      "La sesión de la pestaña debe persistir después de recargar.",
+    ).toBeVisible();
     await page.goto("/equipos");
     await expect(
       page.getByText(nombre, { exact: true }),
