@@ -4,122 +4,122 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 
 ## Módulo 3 · Gestores de paquetes
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `package.json`, `package-lock.json` y `.env.example` (scripts `typecheck`, `lint`, `test` y `build`).
+Prueba o captura: Instalación reproducible con `npm ci` y ejecución limpia de `npm run typecheck` y `npm run build` desde la raíz del proyecto (`feat: paso 1`).
+Qué aprendí: A gestionar dependencias deterministas mediante `package-lock.json` y `npm ci`, separar variables de entorno sensibles mediante `.env.example` y definir scripts unificados para verificación de tipos y compilación.
+Pendiente: Crear el laboratorio inicial de React con Vite y TypeScript (paso 2).
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/index.html`, `labs/vite/vite.config.ts`, `labs/vite/src/main.tsx`, `labs/vite/src/App.tsx` (`App`) y `labs/vite/src/style.css`.
+Prueba o captura: Arranque del servidor de desarrollo con `npm run dev` en `labs/vite` y compilación de producción con `npm run build` verificando el montaje de la interfaz inicial de NEXO.
+Qué aprendí: A estructurar una aplicación SPA con React y Vite, configurar el punto de entrada en TypeScript (`createRoot`) y diferenciar el empaquetado rápido en desarrollo frente al bundle optimizado de producción.
+Pendiente: Modelar los tipos estrictos del dominio de héroes y misiones en TypeScript (paso 3).
 
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/tipos.ts` (`Heroe`, `Mision`, `RolHeroe`, `EstadoCarga`).
+Prueba o captura: Verificación estática con `npm run typecheck` (`tsc --noEmit`) sin errores, comprobando el estrechamiento de tipos (*narrowing*) mediante uniones discriminadas para los estados de carga.
+Qué aprendí: A modelar contratos de dominio estrictos con interfaces, tipos literales y uniones discriminadas (`cargando`, `exito`, `error`), evitando el uso de `any` y detectando inconsistencias en tiempo de compilación.
+Pendiente: Implementar funciones puras de filtrado de héroes con funciones flecha (paso 4).
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/filtrar.ts` (`filtrarHeroes`).
+Prueba o captura: Pruebas interactivas superadas en el editor del taller y comprobación con `npm run typecheck`, validando búsqueda insensible a mayúsculas y espacios sobre nombre y rol sin mutar el arreglo original.
+Qué aprendí: A escribir funciones flecha puras y predicados concisos para `Array.prototype.filter`, garantizando que el filtrado devuelva siempre un nuevo arreglo sin efectos secundarios sobre los datos de entrada.
+Pendiente: Implementar cálculos y transformaciones sobre colecciones de héroes y misiones (paso 5).
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/estadisticas.ts` (funciones de resumen y agrupación sobre `Heroe[]` usando `map`, `filter`, `reduce` y `Object.entries`).
+Prueba o captura: Pruebas interactivas superadas en el taller y ejecución de `npm run typecheck`, verificando cálculos de potencia promedio, coste total y conteo por rol sobre catálogos vacíos y poblados.
+Qué aprendí: A combinar `map`, `filter`, `reduce` y `Object.entries` para transformar colecciones de objetos de forma declarativa e inmutable en lugar de depender de bucles imperativos con mutación.
+Pendiente: Aplicar operadores *spread* y *rest* en la gestión inmutable de escuadrones (paso 6).
 
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/escuadron.ts` (operaciones inmutables de selección y composición de integrantes mediante *spread* `...` y parámetros *rest*).
+Prueba o captura: Pruebas interactivas superadas en el taller y `npm run typecheck`, comprobando que añadir, reemplazar o combinar héroes en un equipo mantiene intactas las referencias anteriores.
+Qué aprendí: A clonar y actualizar objetos y arreglos de forma superficial e inmutable con el operador *spread* (`...`) y a recibir listas variables de argumentos tipados mediante parámetros *rest*.
+Pendiente: Incorporar sintaxis moderna de JavaScript para manejo seguro de datos opcionales (paso 7).
 
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/misiones.ts` (desestructuración de objetos/arreglos, encadenamiento opcional `?.`, fusión nula `??` y colecciones `Set`/`Map`).
+Prueba o captura: Pruebas interactivas superadas en el taller y `npm run typecheck`, validando la lectura segura de propiedades opcionales y la deduplicación de identificadores sin fallos por `undefined` o `null`.
+Qué aprendí: A utilizar desestructuración, `?.` y `??` para evitar evaluaciones falsas con valores como `0` o cadenas vacías, y a aprovechar `Set` y `Map` cuando se requieren búsquedas o unicidad eficiente.
+Pendiente: Implementar peticiones asíncronas con `fetch`, `async/await` y control de errores (paso 8).
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/src/api.ts` (consultas asíncronas con `fetch`, `async/await`, `try/catch` y verificación de `respuesta.ok`).
+Prueba o captura: Pruebas interactivas superadas en el taller simulando respuestas `200 OK`, errores HTTP `404`/`500` y fallos de red, junto con `npm run typecheck`.
+Qué aprendí: A manejar el flujo asíncrono con promesas y `async/await`, recordar que `fetch` no rechaza automáticamente ante códigos HTTP 4xx/5xx (`!respuesta.ok`) y propagar mensajes de error claros hacia la interfaz.
+Pendiente: Encapsular el ciclo de vida de carga, error y reintento en hooks personalizados de React (paso 9).
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/src/hooks/` (hooks personalizados con `useState`, `useEffect` y bandera de cancelación al desmontar).
+Prueba o captura: Verificación funcional en `labs/vite` (`npm run dev` y `npm run build`) comprobando estados de carga inicial, manejo de error con botón de reintento y limpieza de efectos al cambiar parámetros.
+Qué aprendí: A extraer lógica con estado y sincronización externa en hooks reutilizables, evitando actualizaciones de estado sobre componentes desmontados mediante funciones de limpieza en `useEffect`.
+Pendiente: Centralizar el estado compartido del equipo reclutado mediante Context y Reducer (paso 10).
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/context/equipo.tsx` (`ProveedorEquipo`, `useEquipo`, `equipoReducer`).
+Prueba o captura: Pruebas interactivas superadas en el taller e integración en `apps/web` validando añadir y retirar héroes, respeto del límite de integrantes, cálculo de presupuesto y persistencia entre rutas.
+Qué aprendí: A modelar transiciones de estado predecibles mediante `useReducer` y distribuirlas sin *prop drilling* a través de `React Context` con un hook consumidor tipado (`useEquipo`).
+Pendiente: Implementar serialización y validación estructural de formatos JSON (paso 11).
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/formato.ts` (funciones de parseo y serialización JSON con validación de estructura antes de consumir los datos).
+Prueba o captura: Pruebas interactivas superadas en el taller verificando conversión de cargas JSON válidas y rechazo controlado ante JSON corrupto o campos faltantes, más `npm run typecheck`.
+Qué aprendí: A tratar los datos serializados en JSON como entradas no confiables en tiempo de ejecución, validando tipos y estructura tras `JSON.parse` antes de incorporarlos al estado de la aplicación.
+Pendiente: Construir componentes de interfaz reutilizables con estados accesibles (paso 12).
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/src/App.tsx` y componentes UI en `apps/web/components/` (tarjetas de héroes, indicadores `role="status"`, alertas `role="alert"` y controles de reintento).
+Prueba o captura: Pruebas superadas en el taller y verificación visual comprobando composición mediante `props`, estados vacíos/carga/error y etiquetas ARIA accesibles.
+Qué aprendí: A diseñar componentes desacoplados con interfaces de `props` explícitas, separando presentación de obtención de datos y garantizando retroalimentación accesible para lectores de pantalla.
+Pendiente: Configurar herramientas de linting, formateo y calidad de código en el repositorio (paso 13).
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `eslint.config.js`, `.prettierrc`, `.prettierignore` y `tsconfig.json`.
+Prueba o captura: Ejecución limpia de `npm run lint`, comprobación de estilo con Prettier y `npm run typecheck` con 0 errores (`feat: paso 13`).
+Qué aprendí: A estandarizar reglas estáticas de ESLint, formato automático con Prettier y configuración estricta de TypeScript en todo el monorepo para detectar errores antes de integrar cambios.
+Pendiente: Escribir la suite inicial de pruebas automatizadas con Vitest (paso 14).
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `vitest.config.ts` y pruebas unitarias en `tests/` (`filtrarHeroes` y reglas de dominio).
+Prueba o captura: Ejecución de `npm test` (`vitest run`) con todas las aserciones pasando en verde (`feat: paso 14`).
+Qué aprendí: A estructurar pruebas automatizadas rápidas con Vitest cubriendo casos nominales, casos borde y validación de inmutabilidad como red de seguridad antes de migrar a Next.js.
+Pendiente: Migrar la aplicación principal a Next.js App Router con rutas dinámicas y navegación (paso 15).
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/app/layout.tsx`, `apps/web/app/page.tsx`, `apps/web/components/Cabecera.tsx`, `apps/web/components/EnlaceHeroe.tsx` y `apps/web/app/heroes/[id]/page.tsx`.
+Prueba o captura: Pruebas superadas en el taller y compilación de producción (`npm run build` en `apps/web`) verificando enrutamiento basado en archivos, layouts compartidos y rutas dinámicas `/heroes/[id]`.
+Qué aprendí: A organizar una aplicación con Next.js App Router, compartir navegación persistente en `layout.tsx` y resolver parámetros dinámicos de ruta tanto en vistas de detalle como en enlaces internos con `next/link`.
+Pendiente: Diferenciar componentes de servidor y cliente según la arquitectura de rendering (paso 16).
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/app/catalogo/page.tsx`, `apps/web/components/ListaCatalogo.tsx` y `apps/web/app/formacion/[id]/page.tsx`.
+Prueba o captura: Pruebas superadas en el taller y ejecución de `npm run build` en `apps/web`, verificando renderizado en servidor de la estructura inicial y paginación interactiva en componentes `"use client"`.
+Qué aprendí: A decidir qué partes de una página deben renderizarse en el servidor (contenido inicial y estructura SEO) y qué partes requieren hidratación en el cliente (`"use client"`) para interactividad, paginación y estado local.
+Pendiente: Conectar la capa de servicios web contra la API v2 de NEXO (paso 17).
 
 ## Módulo 5 · Servicios web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/heroes.ts` (`obtenerHeroes`, `obtenerHeroePorId`, configuración de `NEXT_PUBLIC_NEXO_API`).
+Prueba o captura: Pruebas superadas en el taller y verificación de conectividad contra la API v2 (`GET /salud` y `GET /heroes?pagina=1`), junto con `npm run typecheck` y `npm run build` en `apps/web`.
+Qué aprendí: A centralizar la URL base de servicios externos mediante variables de entorno (`NEXT_PUBLIC_NEXO_API`), construir parámetros de consulta de forma segura y normalizar errores de red y respuestas HTTP.
+Pendiente: Implementar el cliente CRUD completo para equipos y asignaciones REST (paso 18).
 
 ## Módulo 5 · REST API
 
@@ -206,14 +206,21 @@ Pendiente: Desplegar la aplicación `apps/web` en Vercel con HTTPS, variables de
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
+Archivo y símbolo: `scripts/comprobarPublicacion.ts` (`comprobarPublicacion`) y documentación operacional en `docs/despliegue.md`.
 Prueba o captura:
-Qué aprendí:
-Pendiente:
+- Aplicación publicada con HTTPS: https://web-five-beta-31.vercel.app/ (Root Directory `apps/web`, commit `c3324a3`, variable `NEXT_PUBLIC_NEXO_API` configurada).
+- Prueba de humo ejecutada contra producción devolviendo `{"lista": true, "frontend": 200, "api": 200}` y pruebas unitarias en `tests/e2e/comprobarPublicacion.test.ts`.
+- Verificación en sesión nueva (incógnito) de rutas directas (`/catalogo`, `/formacion/1`, `/equipos`), login, flujo CRUD completo y ensayo de rollback mediante *Promote to Production* en Vercel.
+
+Qué aprendí: A publicar una aplicación Next.js en producción con HTTPS y variables de entorno separadas del código, automatizar pruebas de humo sobre frontend y API externa sin depender de CORS en navegador, y ejecutar rollbacks inmediatos ante incidencias.
+Pendiente: Revisar accesibilidad, semántica, seguridad XSS y observabilidad en producción (paso 29).
 
 ## Módulo 6 · Profesionalización frontend
 
-Archivo y símbolo:
+Archivo y símbolo: `packages/dominio/revisarEntrega.ts` (`revisarEntrega`, `Evidencia`), `README.md` y `docs/evidencias.md`.
 Prueba o captura:
-Qué aprendí:
-Pendiente:
+- Pruebas superadas en el editor del taller y suite unitaria en `tests/e2e/revisarEntrega.test.ts` ejecutada con `npm test -- --run` (validando detección de pasos ausentes, campos vacíos tras `.trim()`, duplicados e índices fuera de `1..29`).
+- Auditoría del índice completo de los 29 pasos en `docs/evidencias.md`, actualización de `README.md` reproducible desde cero y mejora trazable en CI (`fix(ci): resolver errores de react-hooks en apps/web y labs/signals`, PR #27), junto con `npm run typecheck` y `npm run build` en verde.
+
+Qué aprendí: A auditar la completitud de una entrega técnica mediante validación automatizada de evidencias, redactar documentación ejecutable desde cero en `README.md` y mantener trazabilidad entre commits, pull requests, incidencias resueltas y pruebas automatizadas.
+Pendiente: Definir la paleta de tokens primitivos del sistema de diseño en `packages/estilos/tokens.css` (paso 30).
