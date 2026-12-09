@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEquipo } from "../context/equipo";
 import { cacheCatalogoPublico } from "../lib/catalogoPublico";
@@ -18,7 +18,36 @@ export function CatalogoReclutable() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  const cargar = useCallback(async () => {
+  useEffect(() => {
+    let activo = true;
+    cacheCatalogoPublico
+      .obtener()
+      .then((lista) => {
+        if (activo) {
+          setHeroes(lista);
+          setError("");
+        }
+      })
+      .catch((err: unknown) => {
+        if (activo) {
+          setError(
+            err instanceof Error ? err.message : "No se pudo cargar el catálogo."
+          );
+        }
+      })
+      .finally(() => {
+        if (activo) {
+          setCargando(false);
+        }
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  async function manejarActualizar() {
+    cacheCatalogoPublico.invalidar();
     setCargando(true);
     setError("");
     try {
@@ -31,15 +60,6 @@ export function CatalogoReclutable() {
     } finally {
       setCargando(false);
     }
-  }, []);
-
-  useEffect(() => {
-    cargar();
-  }, [cargar]);
-
-  function manejarActualizar() {
-    cacheCatalogoPublico.invalidar();
-    cargar();
   }
 
   const visibles = filtrarHeroes(heroes, busqueda).filter((heroe) =>
