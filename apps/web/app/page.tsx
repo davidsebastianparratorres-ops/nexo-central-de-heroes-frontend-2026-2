@@ -99,7 +99,7 @@ export default async function Campana() {
                   <p>Objetivo: {mision.objetivo}</p>
                   <p>
                     Roles requeridos:{" "}
-                    {mision.rolesRequeridos?.length
+                    {mision.rolesRequeridos.length > 0
                       ? mision.rolesRequeridos.join(", ")
                       : "Sin roles específicos"}
                   </p>
