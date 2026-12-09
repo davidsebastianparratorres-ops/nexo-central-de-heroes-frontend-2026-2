@@ -49,9 +49,11 @@ export default function MisEquipos() {
 
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [heroes, setHeroes] = useState<Heroe[]>([]);
-  const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [claveEquiposCargados, setClaveEquiposCargados] = useState<
+    string | null
+  >(null);
 
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nuevoNombre, setNuevoNombre] = useState("");
@@ -66,6 +68,17 @@ export default function MisEquipos() {
   const reintentar = useCallback(() => {
     setIntento((n) => n + 1);
   }, []);
+
+  const claveSolicitud = sesion?.token
+    ? `${sesion.token}:${intento}`
+    : null;
+  const cargando = Boolean(
+    claveSolicitud && claveEquiposCargados !== claveSolicitud,
+  );
+  const equiposVisibles =
+    claveSolicitud && claveEquiposCargados === claveSolicitud ? equipos : [];
+  const errorVisible =
+    claveSolicitud && claveEquiposCargados === claveSolicitud ? error : "";
 
   useEffect(() => {
     let activo = true;
@@ -85,15 +98,11 @@ export default function MisEquipos() {
 
   useEffect(() => {
     if (!sesion?.token) {
-      setEquipos([]);
-      setCargando(false);
-      setError("");
       return;
     }
 
     let cancelado = false;
-    setCargando(true);
-    setError("");
+    const claveActual = `${sesion.token}:${intento}`;
 
     fetch(`${API_NEXO}/equipos`, {
       headers: {
@@ -118,6 +127,8 @@ export default function MisEquipos() {
       .then((datos: unknown) => {
         if (cancelado) return;
         setEquipos(extraerListaEquipos(datos));
+        setError("");
+        setClaveEquiposCargados(claveActual);
       })
       .catch((err: unknown) => {
         if (cancelado) return;
@@ -129,9 +140,7 @@ export default function MisEquipos() {
         setError(
           errorHttp?.message || "No se pudo consultar la lista de equipos.",
         );
-      })
-      .finally(() => {
-        if (!cancelado) setCargando(false);
+        setClaveEquiposCargados(claveActual);
       });
 
     return () => {
@@ -302,9 +311,9 @@ export default function MisEquipos() {
             </p>
           )}
 
-          {error && (
+          {errorVisible && (
             <div className={styles.alerta} role="alert">
-              <p className={styles.alertaTexto}>{error}</p>
+              <p className={styles.alertaTexto}>{errorVisible}</p>
               <button
                 type="button"
                 className={styles.botonSecundario}
@@ -315,7 +324,7 @@ export default function MisEquipos() {
             </div>
           )}
 
-          {!cargando && !error && equipos.length === 0 && (
+          {!cargando && !errorVisible && equiposVisibles.length === 0 && (
             <section className={styles.panelEstado} aria-label="Sin equipos">
               <h2 className={styles.tituloEstado}>
                 Aún no tienes equipos guardados
@@ -334,9 +343,9 @@ export default function MisEquipos() {
             </section>
           )}
 
-          {!cargando && equipos.length > 0 && (
+          {!cargando && equiposVisibles.length > 0 && (
             <div className={styles.rejillaEquipos}>
-              {equipos.map((equipo) => {
+              {equiposVisibles.map((equipo) => {
                 const enEdicion = editandoId === equipo.id;
                 const confirmandoBorrar = confirmandoBorrarId === equipo.id;
 
