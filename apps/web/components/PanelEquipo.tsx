@@ -142,6 +142,9 @@ export function PanelEquipo({
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       if (errorHttp?.status === 401) {
+        setErrorAsignacion(
+          "La sesión expiró. Inicia sesión para asignar el equipo.",
+        );
         limpiarSesion();
         return;
       }
@@ -219,10 +222,14 @@ export function PanelEquipo({
 
       const equipoValido = interpretado.equipo;
       setEquipoCreado(equipoValido);
+      setMensajeEstado("Equipo guardado");
       await ejecutarAsignacion(equipoValido.id);
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       if (errorHttp?.status === 401) {
+        setErrorServidor(
+          "La sesión expiró. Inicia sesión para guardar el equipo.",
+        );
         limpiarSesion();
         return;
       }
@@ -312,10 +319,7 @@ export function PanelEquipo({
         </div>
       </div>
 
-      <section
-        className={styles.metricas}
-        aria-label="Resumen del escuadrón"
-      >
+      <section className={styles.metricas} aria-label="Resumen del escuadrón">
         <div className={styles.filaMetrica}>
           <div className={styles.cabeceraMetrica}>
             <span>Presupuesto</span>

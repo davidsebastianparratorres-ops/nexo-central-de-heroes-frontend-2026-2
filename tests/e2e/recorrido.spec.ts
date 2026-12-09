@@ -51,15 +51,28 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({
     await ingresar(page);
   });
 
-  await test.step("2. Reclutar dos héroes en la formación de la misión 1", async () => {
+  await test.step("2. Reclutar héroes válidos en la formación de la misión 1", async () => {
     await page.goto("/formacion/1");
-    const botones = page.getByRole("button", { name: textos.reclutar });
+    const arsenal = page.getByRole("region", { name: "Héroes disponibles" });
+    const tarjetas = arsenal.getByRole("article");
     await expect(
-      botones.first(),
-      "No hay botones «Reclutar»: revisa que el catálogo cargue en /formacion/1.",
+      tarjetas.nth(2),
+      "No hay suficientes tarjetas: revisa que el catálogo cargue en /formacion/1.",
     ).toBeVisible();
-    await botones.nth(0).click();
-    await botones.nth(1).click();
+    for (let indice = 0; indice < 3; indice += 1) {
+      await tarjetas
+        .nth(indice)
+        .getByRole("button", { name: textos.reclutar })
+        .click();
+    }
+
+    const panel = page.getByRole("complementary", { name: "Tu equipo" });
+    await expect(
+      panel.getByRole("heading", { name: "Tu formación 3/4" }),
+    ).toBeVisible();
+    const resumen = page.getByRole("region", { name: "Resumen del escuadrón" });
+    await expect(resumen).toContainText("75 / 100 cr.");
+    await expect(resumen).toContainText("184 / 180");
   });
 
   await test.step("3. Guardar el equipo en la API", async () => {
