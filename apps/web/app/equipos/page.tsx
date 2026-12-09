@@ -6,6 +6,7 @@ import { useSesion } from "../../context/sesion";
 import { API_NEXO } from "../../lib/config";
 import { equipoSchema } from "../../lib/formulario";
 import { cacheCatalogoPublico } from "../../lib/catalogoPublico";
+import { eliminarEquipo as eliminarEquipoApi } from "../../lib/operaciones";
 import { interpretarEquipo, type Equipo } from "../../lib/respuestaEquipo";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 import styles from "./page.module.css";
@@ -229,30 +230,17 @@ export default function MisEquipos() {
     setError("");
 
     try {
-      const respuesta = await fetch(`${API_NEXO}/equipos/${equipoId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${sesion.token}`,
-        },
-      });
-
-      if (respuesta.status === 401) {
-        limpiarSesion();
-        return;
-      }
-
-      if (!respuesta.ok) {
-        throw new Error(
-          `No se pudo eliminar el equipo (${respuesta.status}).`,
-        );
-      }
+      await eliminarEquipoApi(sesion.token, equipoId);
 
       setEquipos((previos) => previos.filter((item) => item.id !== equipoId));
       setConfirmandoBorrarId(null);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al eliminar el equipo.",
-      );
+      const errorHttp = err as ErrorConEstado;
+      if (errorHttp?.status === 401) {
+        limpiarSesion();
+        return;
+      }
+      setError(errorHttp?.message || "Error al eliminar el equipo.");
     } finally {
       setBorrandoId(null);
     }

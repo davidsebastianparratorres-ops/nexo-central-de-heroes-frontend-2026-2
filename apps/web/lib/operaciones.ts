@@ -1,4 +1,6 @@
-export const API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+import { API_NEXO } from "./config";
+
+export const API = API_NEXO;
 
 async function procesarRespuesta(respuesta: Response) {
   if (respuesta.status === 204) {
@@ -37,6 +39,30 @@ function extraerLista(datos: unknown) {
     return (datos as { results: unknown[] }).results;
   }
   return datos;
+}
+
+function extraerIdsAsignacionesEquipo(datos: unknown, equipoId: number) {
+  const lista = extraerLista(datos);
+  if (!Array.isArray(lista)) {
+    throw new Error("La respuesta de asignaciones no tiene un formato válido.");
+  }
+
+  const ids: number[] = [];
+  for (const item of lista) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const asignacion = item as Record<string, unknown>;
+    if (Number(asignacion.equipoId) !== equipoId) continue;
+
+    const id = Number(asignacion.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error(
+        `La asignación del equipo ${equipoId} tiene un ID inválido.`,
+      );
+    }
+    ids.push(id);
+  }
+
+  return [...new Set(ids)];
 }
 
 // --- EQUIPOS ---
@@ -109,7 +135,7 @@ export async function actualizarEquipo(
   return procesarRespuesta(respuesta);
 }
 
-export async function eliminarEquipo(token: string, id: number) {
+async function eliminarEquipoDirecto(token: string, id: number) {
   const respuesta = await fetch(`${API}/equipos/${id}`, {
     method: "DELETE",
     headers: {
@@ -117,6 +143,25 @@ export async function eliminarEquipo(token: string, id: number) {
     },
   });
   return procesarRespuesta(respuesta);
+}
+
+export async function eliminarEquipo(token: string, id: number) {
+  try {
+    return await eliminarEquipoDirecto(token, id);
+  } catch (err) {
+    const errorHttp = err as Error & { status?: number };
+    if (errorHttp?.status !== 409) throw err;
+
+    const datosAsignaciones = await listarAsignaciones(token);
+    const idsAsignaciones = extraerIdsAsignacionesEquipo(datosAsignaciones, id);
+    if (idsAsignaciones.length === 0) throw err;
+
+    for (const idAsignacion of idsAsignaciones) {
+      await eliminarAsignacion(token, idAsignacion);
+    }
+
+    return eliminarEquipoDirecto(token, id);
+  }
 }
 
 // --- ASIGNACIONES ---

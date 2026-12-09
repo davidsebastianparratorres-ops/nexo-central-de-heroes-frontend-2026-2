@@ -151,6 +151,66 @@ describe("operaciones.ts (Paso 18)", () => {
     expect(jsonSpy).not.toHaveBeenCalled();
   });
 
+  it("desasigna los registros activos del equipo después de un 409 y reintenta eliminarlo", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          error: { mensaje: "El equipo tiene asignaciones activas." },
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          { id: 10, equipoId: 83, misionId: 1 },
+          { id: 11, equipoId: 84, misionId: 2 },
+          { id: 12, equipoId: 83, misionId: 3 },
+        ],
+      } as Response)
+      .mockResolvedValueOnce({ ok: true, status: 204 } as Response)
+      .mockResolvedValueOnce({ ok: true, status: 204 } as Response)
+      .mockResolvedValueOnce({ ok: true, status: 204 } as Response);
+
+    await expect(eliminarEquipo("tok-1", 83)).resolves.toBeUndefined();
+
+    expect(
+      fetchMock.mock.calls.map(([, opciones]) => opciones?.method),
+    ).toEqual(["DELETE", "GET", "DELETE", "DELETE", "DELETE"]);
+    expect(fetchMock.mock.calls[2][0]).toEqual(
+      expect.stringMatching(/\/asignaciones\/10$/),
+    );
+    expect(fetchMock.mock.calls[3][0]).toEqual(
+      expect.stringMatching(/\/asignaciones\/12$/),
+    );
+    expect(fetchMock.mock.calls[4][0]).toEqual(
+      expect.stringMatching(/\/equipos\/83$/),
+    );
+  });
+
+  it("conserva el 409 cuando no encuentra asignaciones para el equipo", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          error: { mensaje: "Conflicto al eliminar." },
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [{ id: 10, equipoId: 84, misionId: 2 }],
+      } as Response);
+
+    await expect(eliminarEquipo("tok-1", 83)).rejects.toMatchObject({
+      message: "Conflicto al eliminar.",
+      status: 409,
+    });
+  });
+
   it("propaga errores HTTP (400, 401, 403, 404, 409) con status y mensaje", async () => {
     for (const status of [400, 401, 403, 404, 409]) {
       vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({

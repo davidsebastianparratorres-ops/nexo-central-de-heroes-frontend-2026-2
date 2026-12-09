@@ -138,7 +138,7 @@ export function PanelEquipo({
     setErrorAsignacion("");
     try {
       await asignarEquipo(sesion.token, { equipoId, misionId });
-      setMensajeEstado("Equipo guardado");
+      setMensajeEstado("Equipo asignado a la misión");
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       if (errorHttp?.status === 401) {
@@ -223,7 +223,6 @@ export function PanelEquipo({
       const equipoValido = interpretado.equipo;
       setEquipoCreado(equipoValido);
       setMensajeEstado("Equipo guardado");
-      await ejecutarAsignacion(equipoValido.id);
     } catch (err) {
       const errorHttp = err as ErrorConEstado;
       if (errorHttp?.status === 401) {

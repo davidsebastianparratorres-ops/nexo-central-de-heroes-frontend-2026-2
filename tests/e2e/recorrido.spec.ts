@@ -76,12 +76,39 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({
   });
 
   await test.step("3. Guardar el equipo en la API", async () => {
+    const solicitudesAsignacion: string[] = [];
+    const solicitudesEquipo: string[] = [];
+    const registrarSolicitud = (solicitud: {
+      method(): string;
+      url(): string;
+      postData(): string | null;
+    }) => {
+      const cuerpo = solicitud.postData() ?? "";
+      if (solicitud.method() !== "POST") return;
+      if (/\/equipos(?:\/|$)/i.test(solicitud.url())) {
+        solicitudesEquipo.push(solicitud.url());
+      }
+      if (
+        /\/asignaciones(?:\/|$)/i.test(solicitud.url()) ||
+        cuerpo.includes("asignarEquipo")
+      ) {
+        solicitudesAsignacion.push(solicitud.url());
+      }
+    };
+    page.on("request", registrarSolicitud);
+
     await page.getByLabel(textos.nombreEquipo).fill(nombre);
     await page.getByRole("button", { name: textos.guardarEquipo }).click();
     await expect(
       page.getByRole("status").filter({ hasText: textos.equipoGuardado }),
       'Después de guardar debe aparecer un mensaje con role="status". Si ves un error, léelo: viene de la API.',
     ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Asignar a la misión$/i }),
+    ).toBeVisible();
+    expect(solicitudesEquipo).toHaveLength(1);
+    expect(solicitudesAsignacion).toEqual([]);
+    page.off("request", registrarSolicitud);
   });
 
   await test.step("4. Recargar y conservar la sesión para encontrar el equipo en /equipos", async () => {
