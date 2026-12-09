@@ -1,13 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { consultarMision, type MisionDetalle } from "../lib/consultas";
+import styles from "./BriefingMision.module.css";
 
 type Props = {
   misionId: number;
+  nombreInicial?: string;
+  presupuestoInicial?: number;
+  objetivoInicial?: number;
+  rolesIniciales?: string[];
 };
 
-export function BriefingMision({ misionId }: Props) {
+export function BriefingMision({
+  misionId,
+  nombreInicial,
+  presupuestoInicial = 100,
+  objetivoInicial = 180,
+  rolesIniciales = [],
+}: Props) {
   const [mision, setMision] = useState<MisionDetalle | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -40,7 +53,7 @@ export function BriefingMision({ misionId }: Props) {
         setError(
           err instanceof Error
             ? err.message
-            : "No se pudo consultar el briefing de la misión."
+            : "No se pudo consultar el briefing de la misión.",
         );
       })
       .finally(() => {
@@ -52,13 +65,13 @@ export function BriefingMision({ misionId }: Props) {
     };
   }, [misionId, intento]);
 
-useEffect(() => {
+  useEffect(() => {
     if (!dialogoAbierto) return;
 
     const botonAbrir = botonAbrirRef.current;
     const dialogo = dialogoRef.current;
     const enfocables = dialogo?.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     );
     enfocables?.[0]?.focus();
 
@@ -90,76 +103,213 @@ useEffect(() => {
     };
   }, [dialogoAbierto]);
 
-  if (cargando) {
-    return <p role="status">Cargando briefing de la misión…</p>;
-  }
-
-  if (error) {
-    return (
-      <div role="alert">
-        <p>{error}</p>
-        <button type="button" onClick={reintentar}>
-          Reintentar
-        </button>
-      </div>
-    );
-  }
-
-  if (!mision) {
-    return <p>No se encontró información para la misión {misionId}.</p>;
-  }
+  const nombreMostrado =
+    mision?.nombre ?? nombreInicial ?? `Misión ${misionId}`;
+  const lugarMostrado = mision?.lugar?.nombre ?? "Ciudad Nexo";
 
   return (
-    <section aria-labelledby="titulo-briefing">
-      <h2 id="titulo-briefing">{mision.nombre}</h2>
-      <p>
-        Lugar: <strong>{mision.lugar?.nombre ?? "Sin ubicación"}</strong>
-      </p>
+    <header className={styles.cabecera} aria-labelledby="titulo-briefing">
+      <Link href="/" className={styles.volver}>
+        ← Volver a la campaña
+      </Link>
 
-      <div>
-        <strong>Héroes vinculados ({mision.heroes?.length ?? 0}):</strong>
-        {mision.heroes && mision.heroes.length > 0 ? (
-          <ul>
-            {mision.heroes.map((heroe) => (
-              <li key={heroe.id}>
-                {heroe.nombre} ({heroe.rol})
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>Sin héroes asignados aún.</p>
-        )}
+      <div className={styles.filaPrincipal}>
+        <div className={styles.titulos}>
+          <p className="kicker">Preparación del escuadrón</p>
+          <h1 id="titulo-briefing" className={styles.titulo}>
+            {nombreMostrado}
+          </h1>
+          <p className={styles.subtitulo}>
+            Recluta tus unidades. Equilibra los roles. Prepara la operación.
+          </p>
+        </div>
+
+        <button
+          ref={botonAbrirRef}
+          type="button"
+          className={styles.botonCondiciones}
+          onClick={() => setDialogoAbierto(true)}
+        >
+          <span>Objetivo y condiciones</span>
+          <span aria-hidden="true">↗</span>
+        </button>
       </div>
 
-      <button
-        ref={botonAbrirRef}
-        type="button"
-        onClick={() => setDialogoAbierto(true)}
-      >
-        Abrir briefing
-      </button>
+      {cargando && (
+        <p className={styles.estadoCarga} role="status">
+          Cargando briefing de la misión…
+        </p>
+      )}
 
-      {dialogoAbierto && (
-        <div
-          ref={dialogoRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-dialogo-briefing"
-        >
-          <h3 id="titulo-dialogo-briefing">Briefing · {mision.nombre}</h3>
-          <p>Sector: {mision.lugar?.nombre}</p>
-          <ul>
-            {mision.heroes.map((heroe) => (
-              <li key={heroe.id}>
-                #{heroe.id} · {heroe.nombre} — {heroe.rol}
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => setDialogoAbierto(false)}>
-            Cerrar briefing
+      {error && (
+        <div className={styles.alerta} role="alert">
+          <p className={styles.alertaTexto}>{error}</p>
+          <button
+            type="button"
+            className={styles.botonSecundario}
+            onClick={reintentar}
+          >
+            Reintentar
           </button>
         </div>
       )}
-    </section>
+
+      {dialogoAbierto && (
+        <div className={styles.capaDialogo}>
+          <div
+            ref={dialogoRef}
+            className={styles.dialogo}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-dialogo-briefing"
+          >
+            <div className={styles.cabeceraDialogo}>
+              <Image
+                className={styles.fondoDialogo}
+                src="/ciudad-nexo.svg"
+                alt=""
+                aria-hidden="true"
+                width={1440}
+                height={810}
+              />
+              <div className={styles.veloDialogo} aria-hidden="true" />
+
+              <button
+                type="button"
+                className={styles.botonCerrarSuperior}
+                onClick={() => setDialogoAbierto(false)}
+              >
+                Cerrar ×
+              </button>
+
+              <div className={styles.contenidoCabeceraDialogo}>
+                <p className="kicker">
+                  Expediente de misión / {String(misionId).padStart(2, "0")}
+                </p>
+                <h2
+                  id="titulo-dialogo-briefing"
+                  className={styles.tituloDialogo}
+                >
+                  {nombreMostrado}
+                </h2>
+                <p className={styles.ubicacionDialogo}>
+                  Sector: {lugarMostrado}
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.cuerpoDialogo}>
+              <div className={styles.bloqueObjetivo}>
+                <span className={styles.etiquetaObjetivo}>Tu objetivo</span>
+                <p className={styles.textoObjetivo}>
+                  Prepara un equipo que pueda atender esta operación en{" "}
+                  <strong>{lugarMostrado}</strong>. La misión queda lista
+                  cuando cumples las condiciones de integrantes, presupuesto,
+                  potencia y roles obligatorios.
+                </p>
+              </div>
+
+              <div>
+                <h3 className={styles.tituloCondiciones}>
+                  Condiciones para completar la misión
+                </h3>
+
+                <div className={styles.rejillaCondiciones}>
+                  <div className={styles.tarjetaCondicion}>
+                    <span className={styles.etiquetaCondicion}>Integrantes</span>
+                    <span className={styles.cifraCondicion}>
+                      2–4 <span className={styles.unidadCondicion}>héroes</span>
+                    </span>
+                    <span className={styles.notaCondicion}>
+                      Sin repetir personajes
+                    </span>
+                  </div>
+
+                  <div className={styles.tarjetaCondicion}>
+                    <span className={styles.etiquetaCondicion}>
+                      Presupuesto máximo
+                    </span>
+                    <span className={styles.cifraCondicion}>
+                      {presupuestoInicial}{" "}
+                      <span className={styles.unidadCondicion}>créditos</span>
+                    </span>
+                    <span className={styles.notaCondicion}>
+                      Suma del coste del equipo
+                    </span>
+                  </div>
+
+                  <div className={styles.tarjetaCondicion}>
+                    <span className={styles.etiquetaCondicion}>
+                      Potencia mínima
+                    </span>
+                    <span className={styles.cifraCondicion}>
+                      {objetivoInicial}{" "}
+                      <span className={styles.unidadCondicion}>puntos</span>
+                    </span>
+                    <span className={styles.notaCondicion}>
+                      Potencia combinada
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.cajaRoles}>
+                <div>
+                  <p className={styles.tituloRoles}>Roles obligatorios</p>
+                  <p className={styles.subtituloRoles}>
+                    Incluye al menos un héroe de cada rol requerido.
+                  </p>
+                </div>
+
+                <div className={styles.chipsRoles}>
+                  {rolesIniciales.length > 0 ? (
+                    rolesIniciales.map((rol) => (
+                      <span key={rol} className={styles.chipRol}>
+                        {rol}
+                      </span>
+                    ))
+                  ) : (
+                    <span className={styles.chipRol}>Formación libre</span>
+                  )}
+                </div>
+              </div>
+
+              {mision && (
+                <div className={styles.seccionHeroesVinculados}>
+                  <span className="kicker">
+                    Héroes vinculados en briefing ({mision.heroes?.length ?? 0}
+                    )
+                  </span>
+                  {mision.heroes && mision.heroes.length > 0 ? (
+                    <ul className={styles.listaVinculados}>
+                      {mision.heroes.map((heroe) => (
+                        <li key={heroe.id}>
+                          #{heroe.id} · {heroe.nombre} — {heroe.rol}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.notaPie}>Sin héroes asignados aún.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className={styles.pieDialogo}>
+              <p className={styles.notaPie}>
+                Puedes cambiar los integrantes mientras preparas la misión.
+              </p>
+              <button
+                type="button"
+                className="boton-primario"
+                onClick={() => setDialogoAbierto(false)}
+              >
+                Cerrar briefing
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

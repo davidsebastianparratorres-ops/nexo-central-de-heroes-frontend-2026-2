@@ -1,0 +1,96 @@
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--espacio-4);
+}
+
+.titulo {
+  margin: var(--espacio-1) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+  color: var(--color-texto);
+}
+
+.controlesDerecha {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.contador {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.botonActualizar {
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.botonActualizar:hover:not(:disabled) {
+  background: var(--color-superficie-activa);
+  border-color: var(--color-acento);
+}
+
+.botonActualizar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.estado {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-peligro);
+}
+
+.alertaTexto {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--espacio-9) * 3.1), 1fr));
+  gap: var(--espacio-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botonActualizar {
+    transition: none;
+  }
+}

@@ -1,56 +1,294 @@
-/* Estilos propios de la tarjeta. Solo tokens: sin colores, px de texto ni espacios a mano. */
 .tarjeta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
   overflow: hidden;
   transition:
     border-color var(--duracion-media) var(--curva-nexo),
+    background var(--duracion-media) var(--curva-nexo),
     transform var(--duracion-media) var(--curva-nexo),
     box-shadow var(--duracion-media) var(--curva-nexo);
 }
 
 .tarjeta:hover {
   border-color: var(--color-borde-fuerte);
-  transform: translateY(-3px);
+  transform: translateY(calc(-1 * var(--espacio-1)));
   box-shadow: var(--sombra-elevada);
 }
 
-.seleccionada {
-  border-color: var(--color-acento);
+.tarjeta[data-seleccionada="true"] {
   background: var(--color-superficie-activa);
+  border-color: var(--color-acento);
 }
 
-.cuerpo {
+/* --- ZONA VISUAL SUPERIOR (SPRITE CUERPO COMPLETO) --- */
+.zonaArte {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-3);
-  padding: var(--espacio-5);
+  justify-content: space-between;
+  min-height: calc(var(--espacio-9) * 3.8);
+  padding: var(--espacio-4);
+  background: var(--color-fondo-profundo);
+  border-bottom: 1px solid var(--color-borde);
+  overflow: hidden;
 }
 
-.rol {
-  margin: 0;
+.veloArte {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 45%,
+    var(--color-fondo-profundo) 100%
+  );
+  pointer-events: none;
+}
+
+.spriteCuerpo {
+  position: absolute;
+  inset: var(--espacio-3) var(--espacio-4) 0;
+  background-repeat: no-repeat;
+  filter: drop-shadow(var(--sombra-elevada));
+  transition: transform var(--duracion-media) var(--curva-nexo);
+  pointer-events: none;
+}
+
+.tarjeta:hover .spriteCuerpo {
+  transform: scale(1.03);
+}
+
+.barraSuperiorArte {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.insigniaRol {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
   font-size: var(--texto-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--interletra-etiqueta);
+  font-weight: 500;
   color: var(--color-texto-suave);
 }
 
+.tarjeta[data-seleccionada="true"] .insigniaRol {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+.insigniaEstado {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-acento);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--color-sobre-acento);
+}
+
+.enlaceExpediente {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--color-texto-suave);
+  text-decoration: none;
+  transition: color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.enlaceExpediente:hover {
+  color: var(--color-acento);
+}
+
+/* --- CUERPO DE DATOS Y ESTADÍSTICAS --- */
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5) var(--espacio-5);
+}
+
+.cabeceraDatos {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.identidad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.poder {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
 .nombre {
-  margin: var(--espacio-1) 0 var(--espacio-4);
+  margin: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
+  font-weight: 700;
   line-height: var(--altura-linea-titulo);
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
 }
 
+.bloqueCoste {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.valorCoste {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-texto);
+}
+
+.unidadCoste {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+/* --- BARRAS DE ATRIBUTOS --- */
+.listaAtributos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.itemAtributo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.filaEtiquetaAtributo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--texto-xs);
+}
+
+.nombreAtributo {
+  color: var(--color-texto-suave);
+}
+
+.valorAtributo {
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.barraAtributo {
+  width: 100%;
+  height: var(--espacio-1);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  overflow: hidden;
+}
+
+.barraAtributo::-webkit-progress-bar {
+  background: var(--color-fondo);
+  border-radius: var(--radio-pildora);
+}
+
+.barraAtributo::-webkit-progress-value {
+  background: var(--color-texto-suave);
+  border-radius: var(--radio-pildora);
+}
+
+.barraAtributo::-moz-progress-bar {
+  background: var(--color-texto-suave);
+  border-radius: var(--radio-pildora);
+}
+
+.tarjeta[data-seleccionada="true"] .barraAtributo::-webkit-progress-value {
+  background: var(--color-acento);
+}
+
+.tarjeta[data-seleccionada="true"] .barraAtributo::-moz-progress-bar {
+  background: var(--color-acento);
+}
+
+/* --- ACCIÓN INFERIOR --- */
+.boton {
+  width: 100%;
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo),
+    color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--color-superficie-elevada);
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+.tarjeta[data-seleccionada="true"] .boton {
+  background: var(--color-acento);
+  border-color: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.tarjeta[data-seleccionada="true"] .boton:hover:not(:disabled) {
+  background: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+  color: var(--color-sobre-acento);
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tarjeta {
+  .tarjeta,
+  .spriteCuerpo,
+  .enlaceExpediente,
+  .boton {
     transition: none;
   }
 
-  .tarjeta:hover {
+  .tarjeta:hover,
+  .tarjeta:hover .spriteCuerpo {
     transform: none;
   }
 }

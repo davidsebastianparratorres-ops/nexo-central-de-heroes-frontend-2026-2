@@ -12,6 +12,32 @@ export type MisionDetalle = {
   heroes: HeroeMision[];
 };
 
+export type MisionVinculada = {
+  id: number;
+  nombre: string;
+};
+
+export type HeroeDetalle = {
+  id: number;
+  nombre: string;
+  rol: string;
+  coste: number;
+  poder: string;
+  biografia?: string;
+  fuerza: number;
+  intelecto: number;
+  velocidad: number;
+  arte?: {
+    retrato: string;
+    cuerpoCompleto?: string;
+    columna: number;
+    fila: number;
+    columnas: number;
+    filas: number;
+  };
+  misiones?: MisionVinculada[];
+};
+
 export type EntradaAsignar = {
   equipoId: number;
   misionId: number;
@@ -24,6 +50,10 @@ export type ResultadoAsignar = {
 };
 
 export const API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+
+function esObjeto(datos: unknown): datos is Record<string, unknown> {
+  return typeof datos === "object" && datos !== null && !Array.isArray(datos);
+}
 
 async function ejecutarGraphQL<T>(
   query: string,
@@ -84,6 +114,98 @@ async function ejecutarGraphQL<T>(
   }
 
   return cuerpo.data as T;
+}
+
+export async function consultarHeroe(id: number): Promise<HeroeDetalle> {
+  const respuesta = await fetch(`${API}/heroes/${id}`);
+  const datos: unknown = await respuesta.json();
+
+  if (!respuesta.ok) {
+    const errorApi =
+      esObjeto(datos) && esObjeto(datos.error) ? datos.error.mensaje : undefined;
+    const mensaje =
+      typeof errorApi === "string"
+        ? errorApi
+        : `Error HTTP: ${respuesta.status}`;
+    throw Object.assign(new Error(mensaje), { status: respuesta.status });
+  }
+
+  if (
+    !esObjeto(datos) ||
+    typeof datos.id !== "number" ||
+    !Number.isInteger(datos.id) ||
+    typeof datos.nombre !== "string" ||
+    typeof datos.rol !== "string" ||
+    typeof datos.coste !== "number" ||
+    typeof datos.poder !== "string" ||
+    typeof datos.fuerza !== "number" ||
+    typeof datos.inteligencia !== "number" ||
+    typeof datos.velocidad !== "number"
+  ) {
+    throw new Error("La respuesta del servidor contiene un héroe inválido.");
+  }
+
+  let arte: HeroeDetalle["arte"];
+  if (datos.arte !== undefined && datos.arte !== null) {
+    if (
+      !esObjeto(datos.arte) ||
+      typeof datos.arte.retrato !== "string" ||
+      typeof datos.arte.columna !== "number" ||
+      typeof datos.arte.fila !== "number" ||
+      typeof datos.arte.columnas !== "number" ||
+      typeof datos.arte.filas !== "number" ||
+      (datos.arte.cuerpoCompleto !== undefined &&
+        typeof datos.arte.cuerpoCompleto !== "string")
+    ) {
+      throw new Error("El héroe contiene datos de arte inválidos.");
+    }
+
+    arte = {
+      retrato: datos.arte.retrato,
+      ...(typeof datos.arte.cuerpoCompleto === "string"
+        ? { cuerpoCompleto: datos.arte.cuerpoCompleto }
+        : {}),
+      columna: datos.arte.columna,
+      fila: datos.arte.fila,
+      columnas: datos.arte.columnas,
+      filas: datos.arte.filas,
+    };
+  }
+
+  let misiones: MisionVinculada[] | undefined;
+  if (datos.misiones !== undefined) {
+    if (!Array.isArray(datos.misiones)) {
+      throw new Error("El héroe contiene una lista de misiones inválida.");
+    }
+
+    misiones = datos.misiones.map((mision: unknown, indice) => {
+      if (
+        !esObjeto(mision) ||
+        typeof mision.id !== "number" ||
+        typeof mision.nombre !== "string"
+      ) {
+        throw new Error(`La misión vinculada ${indice + 1} es inválida.`);
+      }
+
+      return { id: mision.id, nombre: mision.nombre };
+    });
+  }
+
+  return {
+    id: datos.id,
+    nombre: datos.nombre,
+    rol: datos.rol,
+    coste: datos.coste,
+    poder: datos.poder,
+    ...(typeof datos.descripcion === "string"
+      ? { biografia: datos.descripcion }
+      : {}),
+    fuerza: datos.fuerza,
+    intelecto: datos.inteligencia,
+    velocidad: datos.velocidad,
+    ...(arte ? { arte } : {}),
+    ...(misiones ? { misiones } : {}),
+  };
 }
 
 const CONSULTA_MISION = `

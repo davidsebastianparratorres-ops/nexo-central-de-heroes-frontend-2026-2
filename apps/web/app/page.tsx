@@ -2,9 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { API_NEXO } from "../lib/config";
-import type { Mision } from "../../../packages/dominio/tipos";
+import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import styles from "./page.module.css";
 
-// Campaña: portada y misiones. Es un componente de servidor.
+type ArteExtendido = NonNullable<Heroe["arte"]> & {
+  cuerpoCompleto?: string;
+};
+
+type HeroeConCuerpo = Heroe & {
+  arte?: ArteExtendido;
+};
+
 function esObjeto(datos: unknown): datos is Record<string, unknown> {
   return typeof datos === "object" && datos !== null && !Array.isArray(datos);
 }
@@ -69,63 +77,180 @@ function normalizarMisiones(datos: unknown): Mision[] {
   });
 }
 
+function extraerHeroes(datos: unknown): HeroeConCuerpo[] {
+  if (Array.isArray(datos)) return datos as HeroeConCuerpo[];
+  if (esObjeto(datos) && Array.isArray(datos.heroes)) {
+    return datos.heroes as HeroeConCuerpo[];
+  }
+  if (esObjeto(datos) && Array.isArray(datos.results)) {
+    return datos.results as HeroeConCuerpo[];
+  }
+  return [];
+}
+
+function calcularPosicionSprite(arte: ArteExtendido): string {
+  if (arte.columnas > 1 && arte.filas > 1) {
+    const x = (arte.columna / (arte.columnas - 1)) * 100;
+    const y = (arte.fila / (arte.filas - 1)) * 100;
+    return `${x}% ${y}%`;
+  }
+  return "0% 0%";
+}
+
 export default async function Campana() {
-  const respuesta = await cargarCatalogoServidor(API_NEXO, "misiones");
-  const misiones = normalizarMisiones(respuesta);
+  const [respuestaMisiones, respuestaCatalogo] = await Promise.all([
+    cargarCatalogoServidor(API_NEXO, "misiones"),
+    cargarCatalogoServidor(API_NEXO, "catalogo").catch(() => []),
+  ]);
+
+  const misiones = normalizarMisiones(respuestaMisiones);
+  const heroes = extraerHeroes(respuestaCatalogo);
+
+  const destacados = heroes
+    .filter((h) => h.arte && (h.arte.cuerpoCompleto || h.arte.retrato))
+    .slice(0, 3);
 
   return (
-    <main className="pagina">
-      <section aria-labelledby="titulo-portada">
-        <div className="portada">
-          <div className="portada-texto">
-            <p className="kicker">Ciudad Nexo / Sector 07</p>
-            <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
-            <p>
-              La ciudad te necesita. Reúne héroes, combina sus habilidades y
-              prepárate para responder a cada amenaza.
-            </p>
-            <Link
-              className="boton-primario"
-              href={
-                misiones[0]
-                  ? `/formacion/${misiones[0].id}`
-                  : "#titulo-misiones"
-              }
-            >
-              {misiones[0] ? "Preparar primera misión" : "Explorar misiones"}
-            </Link>
+    <main className={styles.pagina}>
+      <section className={styles.portada} aria-labelledby="titulo-portada">
+        <Image
+          className={styles.fondoCiudad}
+          src="/ciudad-nexo.svg"
+          alt=""
+          aria-hidden="true"
+          width={1440}
+          height={810}
+          priority
+          sizes="100vw"
+        />
+        <div className={styles.veloPortada} aria-hidden="true" />
+
+        <div className={styles.contenidoPortada}>
+          <p className="kicker">Ciudad Nexo / Sector 07</p>
+          <h1 id="titulo-portada" className={styles.tituloPortada}>
+            El mañana necesita un equipo.
+          </h1>
+          <p className={styles.descripcionPortada}>
+            Elige a quienes harán la diferencia. Forma tu escuadrón. Protege la
+            ciudad.
+          </p>
+          <Link
+            className={`boton-primario ${styles.ctaPortada}`}
+            href={
+              misiones[0]
+                ? `/formacion/${misiones[0].id}`
+                : "#titulo-misiones"
+            }
+          >
+            <span>
+              {misiones[0] ? "Elegir una misión" : "Explorar misiones"}
+            </span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+
+        {destacados.length > 0 && (
+          <div className={styles.escenarioHeroes} aria-hidden="true">
+            {destacados.map((heroe, indice) => {
+              const arte = heroe.arte!;
+              const spriteUrl = arte.cuerpoCompleto ?? arte.retrato;
+              return (
+                <div
+                  key={heroe.id}
+                  className={`${styles.figuraHeroe} ${
+                    indice === 1 ? styles.figuraCentral : ""
+                  }`}
+                  style={{
+                    backgroundImage: `url(${spriteUrl})`,
+                    backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+                    backgroundPosition: calcularPosicionSprite(arte),
+                  }}
+                />
+              );
+            })}
           </div>
-          <Image
-            className="portada-imagen"
-            src="/ciudad-nexo.svg"
-            alt="Vista nocturna de Ciudad Nexo con rascacielos iluminados"
-            width={1440}
-            height={810}
-            priority
-            sizes="(max-width: 48rem) 100vw, 50vw"
-          />
+        )}
+
+        <div className={styles.barraInferiorPortada}>
+          <span className={styles.metaPortada}>01 / Protocolo Amanecer</span>
+          <span className={styles.metaPortada}>
+            {heroes.length > 0 ? `${heroes.length} agentes` : "Arsenal activo"} ·{" "}
+            {misiones.length} misiones
+          </span>
         </div>
       </section>
 
-      <section aria-labelledby="titulo-misiones">
-        <h2 id="titulo-misiones">Misiones</h2>
+      <div className={styles.franjaEditorial}>
+        <span className={styles.metaPortada}>Un universo original</span>
+        <p className={styles.lemaEditorial}>
+          Distintos poderes. Un mismo propósito.
+        </p>
+        <span className={styles.metaPortada}>Reto 04 / Frontend</span>
+      </div>
+
+      <section
+        className={styles.seccionMisiones}
+        aria-labelledby="titulo-misiones"
+      >
+        <div className={styles.cabeceraMisiones}>
+          <div>
+            <p className="kicker">02 / Operaciones activas</p>
+            <h2 id="titulo-misiones" className={styles.tituloSeccion}>
+              Misiones
+            </h2>
+          </div>
+        </div>
+
         {misiones.length === 0 ? (
-          <p>Aún no hay misiones disponibles.</p>
+          <p className={styles.vacio}>Aún no hay misiones disponibles.</p>
         ) : (
-          <ul>
-            {misiones.map((mision) => (
+          <ul className={styles.listaMisiones}>
+            {misiones.map((mision, indice) => (
               <li key={mision.id}>
-                <article>
-                  <h3>{mision.nombre}</h3>
-                  <p>Presupuesto: {mision.presupuesto}</p>
-                  <p>Objetivo: {mision.objetivo}</p>
-                  <p>
-                    Roles requeridos:{" "}
-                    {mision.rolesRequeridos.length > 0
-                      ? mision.rolesRequeridos.join(", ")
-                      : "Sin roles específicos"}
-                  </p>
-                  <Link href={`/formacion/${mision.id}`}>Preparar equipo</Link>
+                <article className={styles.tarjetaMision}>
+                  <div className={styles.encabezadoTarjeta}>
+                    <span className="kicker">
+                      Misión {String(indice + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className={styles.tituloMision}>{mision.nombre}</h3>
+                  </div>
+
+                  <div className={styles.metricasMision}>
+                    <div className={styles.datoMetrica}>
+                      <span className={styles.etiquetaMetrica}>Presupuesto</span>
+                      <span className={styles.valorMetrica}>
+                        {mision.presupuesto} créditos
+                      </span>
+                    </div>
+                    <div className={styles.datoMetrica}>
+                      <span className={styles.etiquetaMetrica}>Objetivo</span>
+                      <span className={styles.valorMetrica}>
+                        {mision.objetivo} pts
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={styles.rolesLista}>
+                    {mision.rolesRequeridos.length > 0 ? (
+                      mision.rolesRequeridos.map((rol) => (
+                        <span key={rol} className={styles.chipRol}>
+                          {rol}
+                        </span>
+                      ))
+                    ) : (
+                      <span className={styles.chipRol}>
+                        Sin roles específicos
+                      </span>
+                    )}
+                  </div>
+
+                  <Link
+                    href={`/formacion/${mision.id}`}
+                    className={`boton-primario ${styles.enlaceMision}`}
+                  >
+                    <span>Preparar equipo</span>
+                    <span aria-hidden="true">↗</span>
+                  </Link>
                 </article>
               </li>
             ))}

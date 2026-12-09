@@ -3,302 +3,527 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSesion } from "../../context/sesion";
-import {
-  listarEquipos,
-  listarAsignaciones,
-  actualizarEquipo,
-  eliminarEquipo,
-  eliminarAsignacion,
-} from "../../lib/operaciones";
+import { API_NEXO } from "../../lib/config";
+import { equipoSchema } from "../../lib/formulario";
+import { cacheCatalogoPublico } from "../../lib/catalogoPublico";
 import { interpretarEquipo, type Equipo } from "../../lib/respuestaEquipo";
-import { asignarEquipo } from "../../lib/consultas";
-
-type AsignacionGuardada = {
-  id: number;
-  equipoId?: number;
-  equipo_id?: number;
-  misionId?: number;
-  mision_id?: number;
-};
+import type { Heroe } from "../../../../packages/dominio/tipos";
+import styles from "./page.module.css";
 
 type ErrorConEstado = Error & { status?: number };
 
+function esObjeto(datos: unknown): datos is Record<string, unknown> {
+  return typeof datos === "object" && datos !== null && !Array.isArray(datos);
+}
+
+function extraerListaEquipos(datos: unknown): Equipo[] {
+  const crudos = Array.isArray(datos)
+    ? datos
+    : esObjeto(datos) && Array.isArray(datos.equipos)
+      ? datos.equipos
+      : esObjeto(datos) && Array.isArray(datos.results)
+        ? datos.results
+        : [];
+
+  const validos: Equipo[] = [];
+  for (const item of crudos) {
+    const interpretado = interpretarEquipo(item);
+    if (interpretado.ok) {
+      validos.push(interpretado.equipo);
+    }
+  }
+  return validos;
+}
+
+function calcularPosicionSprite(arte: NonNullable<Heroe["arte"]>): string {
+  if (arte.columnas > 1 && arte.filas > 1) {
+    const x = (arte.columna / (arte.columnas - 1)) * 100;
+    const y = (arte.fila / (arte.filas - 1)) * 100;
+    return `${x}% ${y}%`;
+  }
+  return "0% 0%";
+}
+
 export default function MisEquipos() {
   const { sesion, limpiarSesion } = useSesion();
+
   const [equipos, setEquipos] = useState<Equipo[]>([]);
-  const [asignaciones, setAsignaciones] = useState<AsignacionGuardada[]>([]);
+  const [heroes, setHeroes] = useState<Heroe[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
-  const [mensaje, setMensaje] = useState("");
+  const [intento, setIntento] = useState(0);
 
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nuevoNombre, setNuevoNombre] = useState("");
-  const [ultimoEquipoAsignar, setUltimoEquipoAsignar] = useState<number | null>(
-    null
+  const [errorEdicion, setErrorEdicion] = useState("");
+  const [guardandoId, setGuardandoId] = useState<number | null>(null);
+
+  const [confirmandoBorrarId, setConfirmandoBorrarId] = useState<number | null>(
+    null,
   );
+  const [borrandoId, setBorrandoId] = useState<number | null>(null);
 
-  const cargarDatos = useCallback(async () => {
-    if (!sesion?.token) return;
-    setCargando(true);
-    setError("");
-    setUltimoEquipoAsignar(null);
-    try {
-      const [listaEq, listaAsig] = await Promise.all([
-        listarEquipos(sesion.token),
-        listarAsignaciones(sesion.token),
-      ]);
-
-      const equiposValidos: Equipo[] = [];
-      let huboFormatoInvalido = false;
-
-      if (Array.isArray(listaEq)) {
-        for (const item of listaEq) {
-          const interpretado = interpretarEquipo(item);
-          if (interpretado.ok) {
-            equiposValidos.push(interpretado.equipo);
-          } else {
-            huboFormatoInvalido = true;
-          }
-        }
-      }
-
-      setEquipos(equiposValidos);
-      if (huboFormatoInvalido) {
-        setError("Algunos equipos recibidos tienen formato inválido.");
-      }
-
-      setAsignaciones(
-        Array.isArray(listaAsig) ? (listaAsig as AsignacionGuardada[]) : []
-      );
-    } catch (err) {
-      const e = err as ErrorConEstado;
-      if (e?.status === 401) {
-        limpiarSesion();
-        return;
-      }
-      setError(e?.message || "No se pudieron cargar los equipos.");
-    } finally {
-      setCargando(false);
-    }
-  }, [sesion, limpiarSesion]);
+  const reintentar = useCallback(() => {
+    setIntento((n) => n + 1);
+  }, []);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      cargarDatos();
-    });
-  }, [cargarDatos]);
-
-  async function manejarGuardarEdicion(evento: FormEvent) {
-    evento.preventDefault();
-    if (!sesion?.token || editandoId === null) return;
-    setError("");
-    setMensaje("");
-    setUltimoEquipoAsignar(null);
-
-    try {
-      await actualizarEquipo(sesion.token, editandoId, {
-        nombre: nuevoNombre.trim(),
+    let activo = true;
+    cacheCatalogoPublico
+      .obtener()
+      .then((lista) => {
+        if (activo) setHeroes(lista);
+      })
+      .catch(() => {
+        /* Si falla el catálogo auxiliar, se muestran los IDs de integrantes */
       });
-      setEditandoId(null);
-      setNuevoNombre("");
-      setMensaje("Equipo actualizado.");
-      await cargarDatos();
-    } catch (err) {
-      const e = err as ErrorConEstado;
-      if (e?.status === 401) {
-        limpiarSesion();
-        return;
-      }
-      setError(e?.message || "No se pudo actualizar el equipo.");
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sesion?.token) {
+      setEquipos([]);
+      setCargando(false);
+      setError("");
+      return;
     }
-  }
 
-  async function manejarEliminarEquipo(id: number) {
-    if (!sesion?.token) return;
+    let cancelado = false;
+    setCargando(true);
     setError("");
-    setMensaje("");
-    setUltimoEquipoAsignar(null);
 
-    try {
-      await eliminarEquipo(sesion.token, id);
-      setMensaje("Equipo eliminado.");
-      await cargarDatos();
-    } catch (err) {
-      const e = err as ErrorConEstado;
-      if (e?.status === 401) {
-        limpiarSesion();
-        return;
-      }
-      if (e?.status === 409) {
+    fetch(`${API_NEXO}/equipos`, {
+      headers: {
+        Authorization: `Bearer ${sesion.token}`,
+      },
+    })
+      .then(async (respuesta) => {
+        if (respuesta.status === 401) {
+          const err: ErrorConEstado = new Error("Sesión expirada.");
+          err.status = 401;
+          throw err;
+        }
+        if (!respuesta.ok) {
+          const err: ErrorConEstado = new Error(
+            `No se pudieron cargar los equipos (${respuesta.status}).`,
+          );
+          err.status = respuesta.status;
+          throw err;
+        }
+        return respuesta.json();
+      })
+      .then((datos: unknown) => {
+        if (cancelado) return;
+        setEquipos(extraerListaEquipos(datos));
+      })
+      .catch((err: unknown) => {
+        if (cancelado) return;
+        const errorHttp = err as ErrorConEstado;
+        if (errorHttp?.status === 401) {
+          limpiarSesion();
+          return;
+        }
         setError(
-          "No se puede eliminar el equipo porque tiene asignaciones activas. Elimina primero sus asignaciones."
+          errorHttp?.message || "No se pudo consultar la lista de equipos.",
         );
-      } else {
-        setError(e?.message || "No se pudo eliminar el equipo.");
-      }
-    }
+      })
+      .finally(() => {
+        if (!cancelado) setCargando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [sesion?.token, intento, limpiarSesion]);
+
+  function iniciarEdicion(equipo: Equipo) {
+    setEditandoId(equipo.id);
+    setNuevoNombre(equipo.nombre);
+    setErrorEdicion("");
   }
 
-  async function manejarEliminarAsignacion(id: number) {
+  async function guardarNombre(
+    evento: FormEvent<HTMLFormElement>,
+    equipo: Equipo,
+  ) {
+    evento.preventDefault();
     if (!sesion?.token) return;
-    setError("");
-    setMensaje("");
-    setUltimoEquipoAsignar(null);
 
+    setErrorEdicion("");
+    const validacion = equipoSchema.shape.nombre.safeParse(nuevoNombre);
+    if (!validacion.success) {
+      setErrorEdicion(
+        validacion.error.issues[0]?.message || "Nombre de equipo inválido.",
+      );
+      return;
+    }
+
+    setGuardandoId(equipo.id);
     try {
-      await eliminarAsignacion(sesion.token, id);
-      setMensaje("Asignación eliminada.");
-      await cargarDatos();
-    } catch (err) {
-      const e = err as ErrorConEstado;
-      if (e?.status === 401) {
+      let respuesta = await fetch(`${API_NEXO}/equipos/${equipo.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sesion.token}`,
+        },
+        body: JSON.stringify({ nombre: validacion.data }),
+      });
+
+      if (respuesta.status === 405) {
+        respuesta = await fetch(`${API_NEXO}/equipos/${equipo.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sesion.token}`,
+          },
+          body: JSON.stringify({
+            nombre: validacion.data,
+            integrantes: equipo.integrantes,
+          }),
+        });
+      }
+
+      if (respuesta.status === 401) {
         limpiarSesion();
         return;
       }
-      setError(e?.message || "No se pudo eliminar la asignación.");
+
+      if (!respuesta.ok) {
+        throw new Error(
+          `No se pudo renombrar el equipo (${respuesta.status}).`,
+        );
+      }
+
+      setEquipos((previos) =>
+        previos.map((item) =>
+          item.id === equipo.id ? { ...item, nombre: validacion.data } : item,
+        ),
+      );
+      setEditandoId(null);
+    } catch (err) {
+      setErrorEdicion(
+        err instanceof Error
+          ? err.message
+          : "No se pudo actualizar el nombre.",
+      );
+    } finally {
+      setGuardandoId(null);
     }
   }
 
-  // 👇 Manejador de asignación por GraphQL (Paso 22), justo antes del return de !sesion
-  async function manejarAsignarEquipo(equipoId: number, misionId = 1) {
+  async function eliminarEquipo(equipoId: number) {
     if (!sesion?.token) return;
+    setBorrandoId(equipoId);
     setError("");
-    setMensaje("");
-    setUltimoEquipoAsignar(equipoId);
 
     try {
-      await asignarEquipo(sesion.token, { equipoId, misionId });
-      setUltimoEquipoAsignar(null);
-      setMensaje("Equipo asignado a la misión.");
-      await cargarDatos();
-    } catch (err) {
-      const e = err as ErrorConEstado;
-      if (e?.status === 401) {
+      const respuesta = await fetch(`${API_NEXO}/equipos/${equipoId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${sesion.token}`,
+        },
+      });
+
+      if (respuesta.status === 401) {
         limpiarSesion();
         return;
       }
-      setError(e?.message || "No se pudo asignar el equipo por GraphQL.");
-    }
-  }
 
-  if (!sesion) {
-    return (
-      <main className="pagina">
-        <p className="kicker">Operaciones guardadas</p>
-        <h1>Mis equipos</h1>
-        <p>
-          Necesitas iniciar sesión para ver tus equipos y asignaciones.{" "}
-          <Link href="/ingresar">Ir a ingresar</Link>
-        </p>
-      </main>
-    );
+      if (!respuesta.ok) {
+        throw new Error(
+          `No se pudo eliminar el equipo (${respuesta.status}).`,
+        );
+      }
+
+      setEquipos((previos) => previos.filter((item) => item.id !== equipoId));
+      setConfirmandoBorrarId(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al eliminar el equipo.",
+      );
+    } finally {
+      setBorrandoId(null);
+    }
   }
 
   return (
-    <main className="pagina">
-      <p className="kicker">Operaciones guardadas</p>
-      <h1>Mis equipos</h1>
-
-      {cargando && <p role="status">Cargando operaciones…</p>}
-      {mensaje && <p role="status">{mensaje}</p>}
-      {error && (
-        <div role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            onClick={() => {
-              if (ultimoEquipoAsignar !== null) {
-                manejarAsignarEquipo(ultimoEquipoAsignar, 1);
-              } else {
-                cargarDatos();
-              }
-            }}
-          >
-            Reintentar
-          </button>
+    <main className={styles.pagina}>
+      <header className={styles.cabecera}>
+        <div className={styles.titulos}>
+          <p className="kicker">Archivo táctico personal</p>
+          <h1 className={styles.titulo}>Mis equipos</h1>
+          <p className={styles.subtitulo}>
+            Administra los escuadrones guardados en tu cuenta, revisa su
+            composición y mantenlos listos para desplegar.
+          </p>
         </div>
+
+        {sesion && (
+          <div className={styles.accionesCabecera}>
+            <button
+              type="button"
+              className={styles.botonSecundario}
+              onClick={reintentar}
+              disabled={cargando}
+            >
+              {cargando ? "Actualizando…" : "Actualizar"}
+            </button>
+            <Link href="/" className={`boton-primario ${styles.enlaceAccion}`}>
+              <span>Nueva formación</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        )}
+      </header>
+
+      {!sesion ? (
+        <section className={styles.panelEstado} aria-label="Acceso requerido">
+          <h2 className={styles.tituloEstado}>Sesión requerida</h2>
+          <p className={styles.textoEstado}>
+            Inicia sesión con tu cuenta de operador para consultar y gestionar
+            tus equipos guardados.
+          </p>
+          <Link
+            href="/ingresar"
+            className={`boton-primario ${styles.enlaceAccion}`}
+          >
+            <span>Ingresar a la central</span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+      ) : (
+        <>
+          {cargando && (
+            <p className={styles.estadoCarga} role="status">
+              Cargando tus equipos…
+            </p>
+          )}
+
+          {error && (
+            <div className={styles.alerta} role="alert">
+              <p className={styles.alertaTexto}>{error}</p>
+              <button
+                type="button"
+                className={styles.botonSecundario}
+                onClick={reintentar}
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {!cargando && !error && equipos.length === 0 && (
+            <section className={styles.panelEstado} aria-label="Sin equipos">
+              <h2 className={styles.tituloEstado}>
+                Aún no tienes equipos guardados
+              </h2>
+              <p className={styles.textoEstado}>
+                Selecciona una misión en la campaña, recluta entre 2 y 4 héroes
+                y guarda tu escuadrón para verlo aquí.
+              </p>
+              <Link
+                href="/"
+                className={`boton-primario ${styles.enlaceAccion}`}
+              >
+                <span>Ir a la campaña</span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </section>
+          )}
+
+          {!cargando && equipos.length > 0 && (
+            <div className={styles.rejillaEquipos}>
+              {equipos.map((equipo) => {
+                const enEdicion = editandoId === equipo.id;
+                const confirmandoBorrar = confirmandoBorrarId === equipo.id;
+
+                return (
+                  <article
+                    key={equipo.id}
+                    className={styles.tarjetaEquipo}
+                    aria-labelledby={`titulo-equipo-${equipo.id}`}
+                  >
+                    <div className={styles.cabeceraTarjeta}>
+                      <div className={styles.filaSuperiorTarjeta}>
+                        <span className="kicker">
+                          Escuadrón #{String(equipo.id).padStart(2, "0")}
+                        </span>
+                        {!enEdicion && (
+                          <button
+                            type="button"
+                            className={styles.botonEnlace}
+                            onClick={() => iniciarEdicion(equipo)}
+                          >
+                            Renombrar
+                          </button>
+                        )}
+                      </div>
+
+                      {enEdicion ? (
+                        <form
+                          className={styles.formularioRenombrar}
+                          onSubmit={(e) => guardarNombre(e, equipo)}
+                          noValidate
+                        >
+                          <div className={styles.filaInputRenombrar}>
+                            <input
+                              className={styles.entrada}
+                              type="text"
+                              aria-label={`Nuevo nombre para ${equipo.nombre}`}
+                              value={nuevoNombre}
+                              onChange={(e) => setNuevoNombre(e.target.value)}
+                              disabled={guardandoId === equipo.id}
+                            />
+                            <button
+                              type="submit"
+                              className="boton-primario"
+                              disabled={guardandoId === equipo.id}
+                            >
+                              {guardandoId === equipo.id ? "…" : "Guardar"}
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.botonEnlace}
+                              onClick={() => setEditandoId(null)}
+                              disabled={guardandoId === equipo.id}
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                          {errorEdicion && (
+                            <p className={styles.errorInline} role="alert">
+                              {errorEdicion}
+                            </p>
+                          )}
+                        </form>
+                      ) : (
+                        <div className={styles.filaTitulo}>
+                          <h2
+                            id={`titulo-equipo-${equipo.id}`}
+                            className={styles.nombreEquipo}
+                          >
+                            {equipo.nombre}
+                          </h2>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className={styles.metricas}>
+                      <div className={styles.datoMetrica}>
+                        <span className={styles.etiquetaMetrica}>Coste</span>
+                        <span className={styles.valorMetrica}>
+                          {equipo.coste} cr.
+                        </span>
+                      </div>
+                      <div className={styles.datoMetrica}>
+                        <span className={styles.etiquetaMetrica}>Potencia</span>
+                        <span className={styles.valorMetrica}>
+                          {equipo.potencia} pts
+                        </span>
+                      </div>
+                      <div className={styles.datoMetrica}>
+                        <span className={styles.etiquetaMetrica}>Unidades</span>
+                        <span className={styles.valorMetrica}>
+                          {equipo.integrantes.length} / 4
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.bloqueIntegrantes}>
+                      <span className="kicker">Integrantes</span>
+                      <ul className={styles.listaIntegrantes}>
+                        {equipo.integrantes.map((heroeId) => {
+                          const heroe = heroes.find((h) => h.id === heroeId);
+                          return (
+                            <li
+                              key={heroeId}
+                              className={styles.itemIntegrante}
+                            >
+                              <div className={styles.infoIntegrante}>
+                                {heroe?.arte?.retrato && (
+                                  <span
+                                    className={styles.retratoMini}
+                                    aria-hidden="true"
+                                    style={{
+                                      backgroundImage: `url(${heroe.arte.retrato})`,
+                                      backgroundSize: `${heroe.arte.columnas * 100}% ${heroe.arte.filas * 100}%`,
+                                      backgroundPosition:
+                                        calcularPosicionSprite(heroe.arte),
+                                    }}
+                                  />
+                                )}
+                                <div className={styles.datosIntegrante}>
+                                  <Link
+                                    href={`/heroes/${heroeId}`}
+                                    className={styles.enlaceHeroe}
+                                  >
+                                    {heroe
+                                      ? heroe.nombre
+                                      : `Agente #${heroeId}`}
+                                  </Link>
+                                  <span className={styles.metaIntegrante}>
+                                    {heroe ? heroe.rol : `ID ${heroeId}`}
+                                  </span>
+                                </div>
+                              </div>
+                              {heroe && (
+                                <span className={styles.costeIntegrante}>
+                                  {heroe.coste} cr.
+                                </span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+
+                    <div className={styles.pieTarjeta}>
+                      {confirmandoBorrar ? (
+                        <div className={styles.confirmacionBorrar}>
+                          <span className={styles.textoConfirmar}>
+                            ¿Eliminar este equipo?
+                          </span>
+                          <div className={styles.botonesConfirmar}>
+                            <button
+                              type="button"
+                              className={styles.botonPeligro}
+                              disabled={borrandoId === equipo.id}
+                              onClick={() => eliminarEquipo(equipo.id)}
+                            >
+                              {borrandoId === equipo.id
+                                ? "Eliminando…"
+                                : "Confirmar"}
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.botonEnlace}
+                              disabled={borrandoId === equipo.id}
+                              onClick={() => setConfirmandoBorrarId(null)}
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.botonPeligro}
+                          onClick={() => setConfirmandoBorrarId(equipo.id)}
+                        >
+                          Eliminar equipo
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
-
-      <section aria-labelledby="titulo-equipos">
-        <h2 id="titulo-equipos">Equipos ({equipos.length})</h2>
-        {equipos.length === 0 && !cargando ? (
-          <p>Aún no tienes equipos guardados.</p>
-        ) : (
-          <ul>
-            {equipos.map((equipo) => (
-              <li key={equipo.id}>
-                <span>{equipo.nombre}</span>{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditandoId(equipo.id);
-                    setNuevoNombre(equipo.nombre);
-                  }}
-                >
-                  Editar
-                </button>{" "}
-                <button
-                  type="button"
-                  onClick={() => manejarAsignarEquipo(equipo.id, 1)}
-                >
-                  Asignar
-                </button>{" "}
-                <button
-                  type="button"
-                  onClick={() => manejarEliminarEquipo(equipo.id)}
-                >
-                  Eliminar
-                </button>
-                {editandoId === equipo.id && (
-                  <form onSubmit={manejarGuardarEdicion}>
-                    <label htmlFor={`nombre-equipo-${equipo.id}`}>
-                      Nombre del equipo
-                    </label>
-                    <input
-                      id={`nombre-equipo-${equipo.id}`}
-                      type="text"
-                      value={nuevoNombre}
-                      onChange={(e) => setNuevoNombre(e.target.value)}
-                    />
-                    <button type="submit">Guardar cambios</button>
-                    <button
-                      type="button"
-                      onClick={() => setEditandoId(null)}
-                    >
-                      Cancelar
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="titulo-asignaciones">
-        <h2 id="titulo-asignaciones">
-          Asignaciones ({asignaciones.length})
-        </h2>
-        {asignaciones.length === 0 && !cargando ? (
-          <p>No tienes asignaciones registradas.</p>
-        ) : (
-          <ul>
-            {asignaciones.map((asig) => (
-              <li key={asig.id}>
-                Asignación #{asig.id} · Equipo{" "}
-                {asig.equipoId ?? asig.equipo_id ?? "?"} → Misión{" "}
-                {asig.misionId ?? asig.mision_id ?? "?"}{" "}
-                <button
-                  type="button"
-                  onClick={() => manejarEliminarAsignacion(asig.id)}
-                >
-                  Eliminar asignación
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </main>
   );
 }

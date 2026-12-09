@@ -1,0 +1,378 @@
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.volver {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+  text-decoration: none;
+  transition: color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.volver:hover {
+  color: var(--color-acento);
+}
+
+.filaPrincipal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--espacio-5);
+}
+
+.titulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-display);
+  font-weight: 700;
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+  color: var(--color-texto);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.botonCondiciones {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-acento);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-acento);
+  cursor: pointer;
+  transition:
+    color var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.botonCondiciones:hover {
+  color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+}
+
+.estadoCarga {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-tenue);
+}
+
+.alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-peligro);
+}
+
+.alertaTexto {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.botonSecundario {
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.botonSecundario:hover {
+  background: var(--color-superficie-activa);
+  border-color: var(--color-acento);
+}
+
+/* --- DIÁLOGO MODAL DE EXPEDIENTE --- */
+.capaDialogo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-5);
+  background: var(--color-fondo-profundo);
+  overflow-y: auto;
+}
+
+.dialogo {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--ancho-maximo) * 0.72);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  overflow: hidden;
+  box-shadow: var(--sombra-dialogo);
+}
+
+.cabeceraDialogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  min-height: calc(var(--espacio-9) * 2.6);
+  padding: var(--espacio-6);
+  background: var(--color-fondo-profundo);
+  border-bottom: 1px solid var(--color-borde);
+  overflow: hidden;
+}
+
+.fondoDialogo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.veloDialogo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-fondo-profundo) 100%
+  );
+  pointer-events: none;
+}
+
+.botonCerrarSuperior {
+  position: absolute;
+  top: var(--espacio-4);
+  right: var(--espacio-4);
+  z-index: 2;
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.botonCerrarSuperior:hover {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+.contenidoCabeceraDialogo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.tituloDialogo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+  color: var(--color-texto);
+}
+
+.ubicacionDialogo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.cuerpoDialogo {
+  padding: var(--espacio-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.bloqueObjetivo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+  gap: var(--espacio-4);
+  padding-bottom: var(--espacio-5);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.etiquetaObjetivo {
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-acento);
+}
+
+.textoObjetivo {
+  margin: 0;
+  font-size: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.tituloCondiciones {
+  margin: 0 0 var(--espacio-4);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  color: var(--color-texto);
+}
+
+.rejillaCondiciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+.tarjetaCondicion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.etiquetaCondicion {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.cifraCondicion {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-acento);
+}
+
+.unidadCondicion {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+
+.notaCondicion {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.cajaRoles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: var(--color-superficie-activa);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+}
+
+.tituloRoles {
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-base);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.subtituloRoles {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.chipsRoles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.chipRol {
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-texto);
+  color: var(--color-sobre-acento);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.seccionHeroesVinculados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.listaVinculados {
+  margin: 0;
+  padding-left: var(--espacio-5);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.pieDialogo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-6);
+  background: var(--color-fondo);
+  border-top: 1px solid var(--color-borde);
+}
+
+.notaPie {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+@media (max-width: 48rem) {
+  .bloqueObjetivo,
+  .rejillaCondiciones {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volver,
+  .botonCondiciones,
+  .botonSecundario {
+    transition: none;
+  }
+}

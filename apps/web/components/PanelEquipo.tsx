@@ -14,6 +14,7 @@ import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import styles from "./PanelEquipo.module.css";
 
 type Props = {
   misionId: number;
@@ -37,14 +38,14 @@ const formularioEquipoSchema = z.object({
           .number({ message: "Selecciona o escribe un ID válido." })
           .int("El ID debe ser entero.")
           .positive("El ID debe ser positivo."),
-      })
+      }),
     )
     .min(2, "Un equipo necesita al menos 2 integrantes.")
     .max(4, "Un equipo admite como máximo 4 integrantes.")
     .refine(
       (lista) =>
         new Set(lista.map((item) => item.heroeId)).size === lista.length,
-      { message: "No se permiten integrantes repetidos." }
+      { message: "No se permiten integrantes repetidos." },
     ),
 });
 
@@ -53,8 +54,8 @@ type ValoresFormularioEquipo = z.infer<typeof formularioEquipoSchema>;
 export function PanelEquipo({
   misionId,
   catalogo = [],
-  presupuestoMision,
-  objetivoMision,
+  presupuestoMision = 100,
+  objetivoMision = 180,
   rolesRequeridos = [],
 }: Props) {
   const { ids, despachar } = useEquipo();
@@ -83,7 +84,7 @@ export function PanelEquipo({
     },
   });
 
-  const { fields, append, remove, replace } = useFieldArray({
+  const { fields, replace } = useFieldArray({
     control,
     name: "integrantes",
   });
@@ -101,12 +102,12 @@ export function PanelEquipo({
   const resumen = resumirEquipo(heroesEquipo);
 
   const rolesFaltantes = rolesRequeridos.filter(
-    (rol) => !resumen.roles.includes(rol)
+    (rol) => !resumen.roles.includes(rol),
   );
-  const superaPresupuesto =
-    typeof presupuestoMision === "number" && resumen.coste > presupuestoMision;
-  const faltaPotencia =
-    typeof objetivoMision === "number" && resumen.potencia < objetivoMision;
+  const superaPresupuesto = resumen.coste > presupuestoMision;
+  const faltaPotencia = resumen.potencia < objetivoMision;
+  const cantidadValida =
+    idsSeleccionados.length >= 2 && idsSeleccionados.length <= 4;
 
   function manejarImportarSeleccion() {
     setErrorImportacion("");
@@ -115,7 +116,7 @@ export function PanelEquipo({
       const idsLimpios = normalizarIds(crudo);
       if (idsLimpios.length === 0) {
         setErrorImportacion(
-          "La selección importada no contiene IDs enteros positivos válidos."
+          "La selección importada no contiene IDs enteros positivos válidos.",
         );
         return;
       }
@@ -126,7 +127,7 @@ export function PanelEquipo({
       setSeleccionImportada("");
     } catch {
       setErrorImportacion(
-        "Formato inválido. Pega un arreglo JSON de IDs, por ejemplo: [1, 3, 5]."
+        "Formato inválido. Pega un arreglo JSON de IDs, por ejemplo: [1, 3, 5].",
       );
     }
   }
@@ -145,7 +146,7 @@ export function PanelEquipo({
         return;
       }
       setErrorAsignacion(
-        errorHttp?.message || "No se pudo asignar el equipo por GraphQL."
+        errorHttp?.message || "No se pudo asignar el equipo por GraphQL.",
       );
     } finally {
       setAsignando(false);
@@ -175,21 +176,21 @@ export function PanelEquipo({
 
     if (superaPresupuesto) {
       setErrorServidor(
-        `El coste (${resumen.coste}) supera el presupuesto de la misión (${presupuestoMision}).`
+        `El coste (${resumen.coste}) supera el presupuesto de la misión (${presupuestoMision}).`,
       );
       return;
     }
 
     if (faltaPotencia) {
       setErrorServidor(
-        `La potencia (${resumen.potencia}) no alcanza el objetivo (${objetivoMision}).`
+        `La potencia (${resumen.potencia}) no alcanza el objetivo (${objetivoMision}).`,
       );
       return;
     }
 
     if (rolesFaltantes.length > 0) {
       setErrorServidor(
-        `Faltan roles requeridos: ${rolesFaltantes.join(", ")}.`
+        `Faltan roles requeridos: ${rolesFaltantes.join(", ")}.`,
       );
       return;
     }
@@ -197,7 +198,7 @@ export function PanelEquipo({
     try {
       const respuestaApi: unknown = await crearEquipo(
         sesion.token,
-        validacion.data
+        validacion.data,
       );
 
       const candidato =
@@ -211,7 +212,7 @@ export function PanelEquipo({
 
       if (!interpretado.ok) {
         setErrorServidor(
-          `Error de formato en la respuesta del servidor: ${interpretado.error}`
+          `Error de formato en la respuesta del servidor: ${interpretado.error}`,
         );
         return;
       }
@@ -230,150 +231,295 @@ export function PanelEquipo({
       }
       const detalle = errorHttp?.message || "No se pudo guardar el equipo.";
       setErrorServidor(
-        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle
+        errorHttp?.status ? `${detalle} (${errorHttp.status})` : detalle,
       );
     }
   }
 
   return (
-    <aside className="panel-equipo" aria-label="Tu equipo">
-      <p className="kicker">
-        Misión {misionId} · {idsSeleccionados.length} de 4 héroes
-      </p>
-
-      {heroesEquipo.length > 0 && (
-        <section aria-label="Resumen del escuadrón">
-          <p>
-            Coste: <strong>{resumen.coste}</strong>
-            {typeof presupuestoMision === "number"
-              ? ` / ${presupuestoMision}`
-              : ""}{" "}
-            · Potencia: <strong>{resumen.potencia}</strong>
-            {typeof objetivoMision === "number" ? ` / ${objetivoMision}` : ""}
-          </p>
-          <p>
-            Roles:{" "}
-            {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
-          </p>
-        </section>
-      )}
-
-      <div>
-        <label htmlFor="importar-ids">Importar selección de IDs (JSON)</label>
-        <input
-          id="importar-ids"
-          type="text"
-          value={seleccionImportada}
-          onChange={(e) => setSeleccionImportada(e.target.value)}
-          placeholder="Ej. [2, 5, 9]"
-        />
-        <button type="button" onClick={manejarImportarSeleccion}>
-          Importar IDs
-        </button>
-        {errorImportacion && <p role="alert">{errorImportacion}</p>}
+    <aside className={styles.panel} aria-label="Tu equipo">
+      <div className={styles.cabecera}>
+        <span className="kicker">Planificador de misión</span>
+        <span className={styles.insigniaEstado}>En preparación</span>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <div>
-          <label htmlFor="nombre-equipo">Nombre del equipo</label>
+      <div className={styles.cajaMision}>
+        <p className={styles.metaMision}>
+          2–4 héroes · Máx. {presupuestoMision} cr. · Mín. {objetivoMision} pts
+        </p>
+        {rolesRequeridos.length > 0 && (
+          <p className={styles.rolesMision}>
+            Roles: {rolesRequeridos.join(" + ")}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.seccionPuestos}>
+        <div className={styles.cabeceraPuestos}>
+          <h2 className={styles.tituloPuestos}>
+            Tu formación {idsSeleccionados.length}/4
+          </h2>
+          {ids.length > 0 && (
+            <button
+              type="button"
+              className={styles.botonVaciar}
+              onClick={() => despachar({ tipo: "vaciar" })}
+            >
+              Vaciar
+            </button>
+          )}
+        </div>
+
+        <div className={styles.listaPuestos}>
+          {[0, 1, 2, 3].map((indice) => {
+            const heroeId = idsSeleccionados[indice];
+            const heroe =
+              typeof heroeId === "number"
+                ? catalogo.find((h) => h.id === heroeId)
+                : undefined;
+
+            if (typeof heroeId !== "number") {
+              return (
+                <div key={indice} className={styles.filaPuestoVacio}>
+                  <span aria-hidden="true">+</span>
+                  <span>Recluta un agente (Plaza {indice + 1})</span>
+                </div>
+              );
+            }
+
+            return (
+              <div key={indice} className={styles.filaPuestoOcupado}>
+                <div className={styles.infoPuesto}>
+                  <span className={styles.nombrePuesto}>
+                    {heroe ? heroe.nombre : `Agente #${heroeId}`}
+                  </span>
+                  {heroe && (
+                    <span className={styles.detallePuesto}>
+                      {heroe.rol} · {heroe.coste} cr.
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className={styles.botonRetirar}
+                  onClick={() => despachar({ tipo: "retirar", id: heroeId })}
+                >
+                  Retirar
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <section
+        className={styles.metricas}
+        aria-label="Resumen del escuadrón"
+      >
+        <div className={styles.filaMetrica}>
+          <div className={styles.cabeceraMetrica}>
+            <span>Presupuesto</span>
+            <span
+              className={`${styles.cifraMetrica} ${
+                superaPresupuesto ? styles.cifraExcedida : ""
+              }`}
+            >
+              {resumen.coste} / {presupuestoMision} cr.
+            </span>
+          </div>
+          <progress
+            className={styles.barraProgreso}
+            value={Math.min(resumen.coste, presupuestoMision)}
+            max={presupuestoMision}
+          />
+        </div>
+
+        <div className={styles.filaMetrica}>
+          <div className={styles.cabeceraMetrica}>
+            <span>Potencia del equipo</span>
+            <span className={styles.cifraMetrica}>
+              {resumen.potencia} / {objetivoMision}
+            </span>
+          </div>
+          <progress
+            className={styles.barraProgreso}
+            value={Math.min(resumen.potencia, objetivoMision)}
+            max={objetivoMision}
+          />
+        </div>
+
+        <ul className={styles.checklist}>
+          <li
+            className={
+              cantidadValida ? styles.itemCumplido : styles.itemPendiente
+            }
+          >
+            {cantidadValida ? "✓" : "○"} {idsSeleccionados.length} de 4 plazas ·
+            mínimo 2
+          </li>
+          <li
+            className={
+              !superaPresupuesto ? styles.itemCumplido : styles.itemPendiente
+            }
+          >
+            {!superaPresupuesto ? "✓" : "○"}{" "}
+            {Math.max(0, presupuestoMision - resumen.coste)} créditos
+            disponibles
+          </li>
+          <li
+            className={
+              !faltaPotencia ? styles.itemCumplido : styles.itemPendiente
+            }
+          >
+            {!faltaPotencia ? "✓" : "○"}{" "}
+            {faltaPotencia
+              ? `Faltan ${objetivoMision - resumen.potencia} puntos de potencia`
+              : "Objetivo de potencia alcanzado"}
+          </li>
+          {rolesRequeridos.map((rol) => {
+            const cubierto = resumen.roles.includes(rol);
+            return (
+              <li
+                key={rol}
+                className={
+                  cubierto ? styles.itemCumplido : styles.itemPendiente
+                }
+              >
+                {cubierto ? "✓" : "○"} {rol}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className={styles.grupoCampo}>
+        <label className={styles.etiqueta} htmlFor="importar-ids">
+          Importar selección de IDs (JSON)
+        </label>
+        <div className={styles.filaImportar}>
+          <input
+            id="importar-ids"
+            className={styles.entrada}
+            type="text"
+            value={seleccionImportada}
+            onChange={(e) => setSeleccionImportada(e.target.value)}
+            placeholder="Ej. [2, 5, 9]"
+          />
+          <button
+            type="button"
+            className={styles.botonSecundario}
+            onClick={manejarImportarSeleccion}
+          >
+            Importar IDs
+          </button>
+        </div>
+        {errorImportacion && (
+          <p className={styles.errorCampo} role="alert">
+            {errorImportacion}
+          </p>
+        )}
+      </div>
+
+      <form
+        className={styles.formulario}
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+      >
+        <div className={styles.grupoCampo}>
+          <label className={styles.etiqueta} htmlFor="nombre-equipo">
+            Nombre del equipo
+          </label>
           <input
             id="nombre-equipo"
+            className={styles.entrada}
             type="text"
             placeholder="Ej. Equipo norte"
             aria-invalid={Boolean(errors.nombre)}
             {...register("nombre")}
           />
-          {errors.nombre && <p role="alert">{errors.nombre.message}</p>}
+          {errors.nombre && (
+            <p className={styles.errorCampo} role="alert">
+              {errors.nombre.message}
+            </p>
+          )}
         </div>
 
-        <fieldset>
-          <legend>Integrantes ({fields.length} / 4)</legend>
-          {fields.map((campo, indice) => {
-            const errorCampo = errors.integrantes?.[indice]?.heroeId;
-            return (
-              <div key={campo.id}>
-                <label htmlFor={`integrante-${indice}`}>
-                  Integrante #{indice + 1} (ID)
-                </label>
-                <input
-                  id={`integrante-${indice}`}
-                  type="number"
-                  min={1}
-                  aria-invalid={Boolean(errorCampo)}
-                  {...register(`integrantes.${indice}.heroeId`, {
-                    valueAsNumber: true,
-                  })}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const idActual = integrantesActuales[indice]?.heroeId;
-                    remove(indice);
-                    if (typeof idActual === "number" && ids.includes(idActual)) {
-                      despachar({ tipo: "retirar", id: idActual });
-                    }
-                  }}
-                >
-                  Retirar
-                </button>
-                {errorCampo && <p role="alert">{errorCampo.message}</p>}
-              </div>
-            );
-          })}
+        <div className={styles.soloLectores} aria-hidden="true">
+          {fields.map((campo, indice) => (
+            <input
+              key={campo.id}
+              type="hidden"
+              {...register(`integrantes.${indice}.heroeId`, {
+                valueAsNumber: true,
+              })}
+            />
+          ))}
+        </div>
 
-          {fields.length < 4 && (
-            <button type="button" onClick={() => append({ heroeId: 1 })}>
-              Añadir integrante
-            </button>
-          )}
-
-          {errors.integrantes?.message && (
-            <p role="alert">{errors.integrantes.message}</p>
-          )}
-          {errors.integrantes?.root?.message && (
-            <p role="alert">{errors.integrantes.root.message}</p>
-          )}
-        </fieldset>
+        {errors.integrantes?.message && (
+          <p className={styles.errorCampo} role="alert">
+            {errors.integrantes.message}
+          </p>
+        )}
+        {errors.integrantes?.root?.message && (
+          <p className={styles.errorCampo} role="alert">
+            {errors.integrantes.root.message}
+          </p>
+        )}
 
         {!sesion ? (
-          <p>
-            Sesión inactiva. <Link href="/ingresar">Ingresar</Link>
+          <p className={styles.avisoSesion}>
+            Sesión inactiva.{" "}
+            <Link href="/ingresar" className={styles.enlaceSesion}>
+              Ingresar
+            </Link>
           </p>
         ) : (
           <button
             type="submit"
-            className="boton-primario"
+            className={`boton-primario ${styles.botonGuardar}`}
             disabled={isSubmitting || asignando}
           >
             {isSubmitting || asignando ? "Guardando…" : "Guardar equipo"}
           </button>
         )}
 
-        {mensajeEstado && <p role="status">{mensajeEstado}</p>}
-        {errorServidor && <p role="alert">{errorServidor}</p>}
+        {mensajeEstado && (
+          <p className={styles.estadoOk} role="status">
+            {mensajeEstado}
+          </p>
+        )}
+
+        {errorServidor && (
+          <p className={styles.errorCampo} role="alert">
+            {errorServidor}
+          </p>
+        )}
 
         {equipoCreado && (
-          <div>
-            <p>
+          <div className={styles.cajaConfirmado}>
+            <p className={styles.textoConfirmado}>
               Confirmado #{equipoCreado.id}: {equipoCreado.nombre} (coste{" "}
               {equipoCreado.coste}, potencia {equipoCreado.potencia})
             </p>
             <button
               type="button"
+              className={styles.botonSecundario}
               disabled={asignando}
               onClick={() => ejecutarAsignacion(equipoCreado.id)}
             >
-              {asignando ? "Asignando…" : "Asignar"}
+              {asignando ? "Asignando…" : "Asignar a la misión"}
             </button>
           </div>
         )}
 
         {errorAsignacion && (
-          <div role="alert">
-            <p>{errorAsignacion}</p>
+          <div className={styles.cajaConfirmado} role="alert">
+            <p className={styles.errorCampo}>{errorAsignacion}</p>
             {equipoCreado && (
               <button
                 type="button"
+                className={styles.botonSecundario}
                 disabled={asignando}
                 onClick={() => ejecutarAsignacion(equipoCreado.id)}
               >
