@@ -9,3 +9,43 @@
   --nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif;
   --nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif;
 }
+
+.portada {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--espacio-7);
+}
+
+.portada-texto {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-4);
+}
+
+.portada-texto > * {
+  margin: 0;
+}
+
+.portada-texto > p:not(.kicker) {
+  max-width: 55ch;
+  color: var(--color-texto-suave);
+}
+
+.portada .boton-primario {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.portada-imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio-lg);
+}
+
+@media (max-width: 48rem) {
+  .portada {
+    grid-template-columns: 1fr;
+  }
+}

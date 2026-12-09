@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Pendiente } from "../components/Pendiente";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { API_NEXO } from "../lib/config";
 import type { Mision } from "../../../packages/dominio/tipos";
@@ -76,13 +76,35 @@ export default async function Campana() {
   return (
     <main className="pagina">
       <section aria-labelledby="titulo-portada">
-        <p className="kicker">Ciudad Nexo / Sector 07</p>
-        <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
-        <Pendiente pasos={[16, 25, 33]} titulo="Portada">
-          Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños
-          declarados), el texto de presentación y un botón con la clase
-          boton-primario hacia la primera misión.
-        </Pendiente>
+        <div className="portada">
+          <div className="portada-texto">
+            <p className="kicker">Ciudad Nexo / Sector 07</p>
+            <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
+            <p>
+              La ciudad te necesita. Reúne héroes, combina sus habilidades y
+              prepárate para responder a cada amenaza.
+            </p>
+            <Link
+              className="boton-primario"
+              href={
+                misiones[0]
+                  ? `/formacion/${misiones[0].id}`
+                  : "#titulo-misiones"
+              }
+            >
+              {misiones[0] ? "Preparar primera misión" : "Explorar misiones"}
+            </Link>
+          </div>
+          <Image
+            className="portada-imagen"
+            src="/ciudad-nexo.svg"
+            alt="Vista nocturna de Ciudad Nexo con rascacielos iluminados"
+            width={1440}
+            height={810}
+            priority
+            sizes="(max-width: 48rem) 100vw, 50vw"
+          />
+        </div>
       </section>
 
       <section aria-labelledby="titulo-misiones">
