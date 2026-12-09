@@ -1,8 +1,11 @@
 type ErrorHttp = Error & { status?: number };
 
-export async function cargarCatalogoServidor(api: string): Promise<unknown> {
+export async function cargarCatalogoServidor(
+  api: string,
+  recurso: "catalogo" | "misiones" = "catalogo",
+): Promise<unknown> {
   const baseNormalizada = api.replace(/\/+$/, "");
-  const url = `${baseNormalizada}/catalogo`;
+  const url = `${baseNormalizada}/${recurso}`;
 
   const respuesta = await fetch(url, {
     cache: "no-store",
@@ -10,7 +13,7 @@ export async function cargarCatalogoServidor(api: string): Promise<unknown> {
 
   if (!respuesta.ok) {
     const error: ErrorHttp = new Error(
-      `Error HTTP ${respuesta.status} al cargar el catálogo`
+      `Error HTTP ${respuesta.status} al cargar el catálogo`,
     );
     error.status = respuesta.status;
     throw error;

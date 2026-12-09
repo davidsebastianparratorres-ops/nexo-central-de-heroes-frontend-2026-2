@@ -1,8 +1,78 @@
 import Link from "next/link";
 import { Pendiente } from "../components/Pendiente";
+import { cargarCatalogoServidor } from "../lib/catalogoServidor";
+import { API_NEXO } from "../lib/config";
+import type { Mision } from "../../../packages/dominio/tipos";
 
 // Campaña: portada y misiones. Es un componente de servidor.
-export default function Campana() {
+function esObjeto(datos: unknown): datos is Record<string, unknown> {
+  return typeof datos === "object" && datos !== null && !Array.isArray(datos);
+}
+
+function normalizarMisiones(datos: unknown): Mision[] {
+  const elementos = Array.isArray(datos)
+    ? datos
+    : esObjeto(datos) && Array.isArray(datos.misiones)
+      ? datos.misiones
+      : esObjeto(datos) && Array.isArray(datos.results)
+        ? datos.results
+        : null;
+
+  if (!elementos) {
+    throw new Error(
+      "La respuesta del servidor no contiene una lista de misiones.",
+    );
+  }
+
+  return elementos.map((elemento, indice) => {
+    if (!esObjeto(elemento)) {
+      throw new Error(`La misión ${indice + 1} tiene un formato inválido.`);
+    }
+
+    const rolesRecibidos =
+      elemento.rolesRequeridos ?? elemento.roles_requeridos ?? [];
+    if (!Array.isArray(rolesRecibidos)) {
+      throw new Error(
+        `Los roles de la misión ${indice + 1} tienen un formato inválido.`,
+      );
+    }
+
+    const rolesRequeridos = rolesRecibidos.map((rol) => {
+      if (typeof rol === "string") {
+        return rol.trim();
+      }
+      if (esObjeto(rol) && typeof rol.rol === "string") {
+        return rol.rol.trim();
+      }
+      throw new Error(
+        `Los roles de la misión ${indice + 1} tienen un formato inválido.`,
+      );
+    });
+
+    if (
+      typeof elemento.id !== "number" ||
+      !Number.isInteger(elemento.id) ||
+      typeof elemento.nombre !== "string" ||
+      typeof elemento.presupuesto !== "number" ||
+      typeof elemento.objetivo !== "number"
+    ) {
+      throw new Error(`La misión ${indice + 1} tiene datos incompletos.`);
+    }
+
+    return {
+      id: elemento.id,
+      nombre: elemento.nombre,
+      presupuesto: elemento.presupuesto,
+      objetivo: elemento.objetivo,
+      rolesRequeridos: [...new Set(rolesRequeridos.filter(Boolean))],
+    };
+  });
+}
+
+export default async function Campana() {
+  const respuesta = await cargarCatalogoServidor(API_NEXO, "misiones");
+  const misiones = normalizarMisiones(respuesta);
+
   return (
     <main className="pagina">
       <section aria-labelledby="titulo-portada">
@@ -17,16 +87,28 @@ export default function Campana() {
 
       <section aria-labelledby="titulo-misiones">
         <h2 id="titulo-misiones">Misiones</h2>
-        <Pendiente pasos={[16, 7, 5]} titulo="Tarjetas de misión">
-          Carga las misiones en el servidor con cargarCatalogoServidor(API_NEXO)
-          (paso 16) y muestra una tarjeta por misión: nombre, presupuesto,
-          objetivo y roles requeridos (pasos 5 y 7). Cada tarjeta enlaza a
-          /formacion/[id]. Agrega app/loading.tsx y app/error.tsx con reintento.
-        </Pendiente>
-        <p>
-          Mientras tanto puedes navegar a la{" "}
-          <Link href="/formacion/1">formación de la misión 1</Link>.
-        </p>
+        {misiones.length === 0 ? (
+          <p>Aún no hay misiones disponibles.</p>
+        ) : (
+          <ul>
+            {misiones.map((mision) => (
+              <li key={mision.id}>
+                <article>
+                  <h3>{mision.nombre}</h3>
+                  <p>Presupuesto: {mision.presupuesto}</p>
+                  <p>Objetivo: {mision.objetivo}</p>
+                  <p>
+                    Roles requeridos:{" "}
+                    {mision.rolesRequeridos?.length
+                      ? mision.rolesRequeridos.join(", ")
+                      : "Sin roles específicos"}
+                  </p>
+                  <Link href={`/formacion/${mision.id}`}>Preparar equipo</Link>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );
