@@ -237,3 +237,10 @@ Archivo y símbolo: `labs/vite/src/App.tsx`, componentes UI en `apps/web/compone
 Prueba o captura: Pruebas superadas en el taller, verificación visual comprobando composición mediante `props`, estados vacíos/carga/error y etiquetas ARIA accesibles, y comprobación de `packages/estilos/semanticos.css` mapeando los 18 tokens de rol hacia `primitivos.css`.
 Qué aprendí: A diseñar componentes desacoplados con interfaces de `props` explícitas y etiquetas ARIA accesibles. Además, separar los tokens primitivos (`--nexo-*`, valores en bruto) de los tokens semánticos (`--color-acento`, `--color-acento-hover`, `--color-foco`) desacopla los componentes de una paleta fija: los botones, bordes y anillos de foco referencian siempre el token semántico de intención, de modo que basta con añadir la clase `.tema-formacion` en un contenedor para redefinir solo esos 3 tokens hacia `--nexo-oro-300` y `--nexo-oro-200` por cascada CSS, sin duplicar reglas ni crear variantes paralelas de cada componente.
 Pendiente: Configurar herramientas de linting, formateo y calidad de código en el repositorio (paso 13).
+
+## Sistema de diseño · Escalas de texto, espacio y movimiento
+
+Archivo y símbolo: `packages/estilos/escalas.css` (`:root` con tokens tipográficos `--texto-xs`..`--texto-display`, espaciados `--espacio-1`..`--espacio-9`, radios `--radio-sm`..`--radio-pildora`, sombras, ancho máximo `1440px` y movimiento `--duracion-rapida`..`--curva-nexo`).
+Prueba o captura: 3 grupos de casos superados en el editor del taller verificando conversiones `px / 16` a `rem`, títulos fluidos con `clamp()`, radios en `px` y duraciones en `ms` con `cubic-bezier(0.22, 1, 0.36, 1)`.
+Qué aprendí: A expresar tipografía, márgenes y espaciados en `rem` (y `em` para interletrado) para que toda la interfaz escale de forma proporcional cuando el usuario cambia el tamaño base de fuente del navegador, combinando `clamp()` para títulos fluidos sin media queries innecesarias.
+Pendiente: Definir los estilos base globales y estados de foco accesible en `packages/estilos/base.css` (paso 33).
